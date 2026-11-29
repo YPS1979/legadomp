@@ -7,6 +7,7 @@ Não precisa instalar nada: usa só o Python e o curl que já vêm no macOS.
 Uso, no Terminal:
     python3 ~/Downloads/coletar_noticias_mac.py              # desde 18/11/2026
     python3 ~/Downloads/coletar_noticias_mac.py 01/11/2026   # desde outra data
+    python3 coletar_noticias_mac.py --dias 7 --saida arq.json  # últimos 7 dias (usado pela rotina diária)
 
 Gera o arquivo  ~/Desktop/noticias_novas.json  — envie esse arquivo na conversa com o Claude.
 """
@@ -74,7 +75,17 @@ def corpo(page):
 
 
 def main():
-    desde_s = sys.argv[1] if len(sys.argv) > 1 else DESDE_PADRAO
+    global SAIDA
+    args = sys.argv[1:]
+    desde_s = DESDE_PADRAO
+    while args:
+        a0 = args.pop(0)
+        if a0 == "--dias":
+            desde_s = (datetime.date.today() - datetime.timedelta(days=int(args.pop(0)))).strftime("%d/%m/%Y")
+        elif a0 == "--saida":
+            SAIDA = os.path.expanduser(args.pop(0))
+        else:
+            desde_s = a0
     d, m, a = desde_s.split("/")
     desde = datetime.date(int(a), int(m), int(d))
     print(f"Buscando notícias do portal publicadas desde {desde_s}…\n")
