@@ -191,7 +191,31 @@ CANAIS_TV = [("NC TV Band Amapá", "UCn4NDp2hqnUHuRshFzSclnQ"),
              ("TV Diário Macapá", "UCldHqpe1Ahuhl93t_1C_nfQ")]
 
 
-def coletar_youtube_canais(vistos):
+# Nos canais de TV do Amapá (cobertura só local) valem também termos mais amplos; um vídeo que
+# só bate por eles é descartado se citar outro estado, o MPF ou o MPT.
+REL_AMPLO = re.compile(r"(?<![a-z0-9])(gaeco|mpe|ministerio publico estadual|promotor[a]? de justica|promotoria"
+                       r"|procuradoria[- ]geral de justica|procurador[a]?[- ]geral de justica)(?![a-z0-9])", re.I)
+OUTRO_LUGAR = re.compile(r"(?<![a-z])(acre|alagoas|amazonas|bahia|ceara|distrito federal|espirito santo|goias|maranhao"
+                         r"|mato grosso|minas gerais|paraiba|parana|pernambuco|piaui|rio de janeiro|rio grande do (norte|sul)"
+                         r"|rondonia|roraima|santa catarina|sao paulo|sergipe|tocantins|mpf|ministerio publico federal"
+                         r"|mpt|ministerio publico do trabalho|(do|no|em) para)(?![a-z])", re.I)
+UF_OUTRA = re.compile(r"(?<![A-Za-z])(AC|AL|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)(?![A-Za-z])")
+
+
+def termo_tv(texto, nomes_rx):
+    """Termo que liga o vídeo ao MP-AP (ou None). texto = título + descrição, original."""
+    n = norm(texto).lower()
+    if REL.search(n):
+        return next((t for t in TERMOS if norm(t).lower() in n), "MP-AP")
+    m = REL_AMPLO.search(n) or (nomes_rx.search(n) if nomes_rx else None)
+    if not m: return None
+    if OUTRO_LUGAR.search(n) or UF_OUTRA.search(texto): return None
+    return m.group(0)
+
+
+def coletar_youtube_canais(vistos, membros=()):
+    nomes = [norm(x).lower() for x in membros if len(x.split()) >= 2]
+    nomes_rx = re.compile(r"(?<![a-z])(" + "|".join(re.escape(x) for x in nomes) + r")(?![a-z])") if nomes else None
     novos = []
     for veiculo, cid in CANAIS_TV:
         try:
@@ -207,8 +231,8 @@ def coletar_youtube_canais(vistos):
             titulo = html.unescape(re.search(r"<title>(.*?)</title>", e, re.S).group(1)).strip()
             m = re.search(r"<media:description>(.*?)</media:description>", e, re.S)
             desc = html.unescape(m.group(1)).strip() if m else ""
-            if not REL.search(norm(titulo + " " + desc)): continue
-            termo = next((t for t in TERMOS if norm(t).lower() in norm(titulo + " " + desc).lower()), "MP-AP")
+            termo = termo_tv(titulo + " " + desc, nomes_rx)
+            if not termo: continue
             novos.append({"url": url, "titulo": titulo, "resumo": (desc or titulo)[:280], "texto": desc or titulo,
                           "data": re.search(r"<published>(.*?)<", e).group(1)[:10], "veiculo": veiculo,
                           "secao": [], "tipo": "Vídeo (YouTube)", "thumb": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
@@ -390,7 +414,7 @@ def main():
         for veiculo, api in WP:
             n = coletar_wp(veiculo, api, desde(veiculo), vistos | {x['url'] for x in novos})
             print(f"  {veiculo} desde {desde(veiculo)}: +{len(n)}"); novos += n
-        novos += coletar_youtube_canais(vistos | {x["url"] for x in novos})
+        novos += coletar_youtube_canais(vistos | {x["url"] for x in novos}, membros)
         enriquecer_clipping(novos, membros, news)
         mudou = mudou or bool(novos)
         clip = sorted(clip + novos, key=lambda x: x.get("data", ""), reverse=True)
