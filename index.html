@@ -821,6 +821,14 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
 </div></div></div></div>
 
 <div class="panel" id="p-linha">
+ <section class="chero" aria-labelledby="lnTitulo">
+  <div class="in">
+   <span class="kick">Memória institucional</span>
+   <h2 id="lnTitulo">Linha do tempo <span>do MP-AP</span></h2>
+   <p>Os principais momentos institucionais do Ministério Público do Amapá, contados pelas notícias publicadas</p>
+   <div class="num" id="lnHeroNums"></div>
+  </div>
+ </section>
  <div id="lnIaBar" style="margin:0 0 10px"><button class="btn btn-ia" id="lnIaBtn" type="button" aria-expanded="false" aria-controls="lnIa">✦ Perguntar ao Claude</button></div>
  <section id="lnIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre a linha do tempo">
   <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nos marcos da linha do tempo e responde citando cada marco. Usa a sua conta Claude.</span></div>
@@ -2592,6 +2600,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const L=(window.__LINHA&&window.__LINHA.marcos)||[];
  const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if($('lnHeroNums')&&window.__LINHA){const W=window.__LINHA;
+  $('lnHeroNums').innerHTML=[[W.total,'marcos'],[W.inicio+'–'+W.fim,'período do acervo digital'],[(W.por_tipo||[]).length,'categorias']].map(x=>'<div><strong>'+esc(x[0])+'</strong>'+esc(x[1])+'</div>').join('');}
  const IDX=L.map((m,i)=>({i,t:fold(m.titulo),r:fold(m.res),tp:fold(m.tipo),d:m.data}));
  const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
  function filtrar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
