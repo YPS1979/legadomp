@@ -1,0 +1,1 @@
+window.__META={"atualizado_em": "2026-11-28T14:00-03:00"};

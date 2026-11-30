@@ -668,6 +668,7 @@ body.dark .thumb{background:#1a2836}
   </div>
  </div>
 
+ <div class="sec"><h2 class="s">Atualização dos dados</h2><div class="kpis" id="kpisAtual"></div></div>
  <div class="sec"><h2 class="s">Repositório Canal Youtube</h2><div class="kpis" id="kpis"></div></div>
  <div class="sec"><h2 class="s">Repositório mpap.mp.br</h2><div class="kpis" id="kpisNews"></div></div>
  <div class="sec"><h2 class="s">Repositório Clipping</h2><div class="kpis" id="kpisClip"></div></div>
@@ -869,7 +870,7 @@ body.dark .thumb{background:#1a2836}
 
 </div>
 
-<script src="dados/raw_1.js"></script><script src="dados/clipping_1.js"></script><script src="dados/clipping_2.js"></script><script src="dados/clipping_3.js"></script><script src="dados/news_1.js"></script><script src="dados/news_2.js"></script><script src="dados/news_3.js"></script><script src="dados/xv_1.js"></script><script>
+<script src="dados/meta.js"></script><script src="dados/raw_1.js"></script><script src="dados/clipping_1.js"></script><script src="dados/clipping_2.js"></script><script src="dados/clipping_3.js"></script><script src="dados/news_1.js"></script><script src="dados/news_2.js"></script><script src="dados/news_3.js"></script><script src="dados/xv_1.js"></script><script>
 const RAW=window.__RAW;
 const CLIPPING=window.__CLIPPING;
 const MEMBROS=["Haroldo Franco", "Ivana Cei", "Marcelo Moreira", "Paulo Celso Ramos", "Fábia Nilci", "André Araújo", "Judith Teles", "Roberto Alvares", "Wueber Penafort", "Laércio Nunes Mendes", "Estela Sá", "Silvia Canela", "Klisiomar Lopes", "Jair Quintas", "João Furlan", "Alexandre Monteiro", "Afonso Guimarães", "Nicolau Crispino", "Socorro Milhomem", "Andréa Guedes", "Thaysa Assum", "Hélio Furtado", "Samile Alcolumbre", "Neuza Barbosa", "Gisa Veiga", "Miguel Ferreira", "Horácio Coutinho", "Clara Banha", "Miguel Angel", "José Cantuária Barreto", "João Paulo Furlan", "Iaci Pelaes", "Sílvia Canela", "Vinicius Carvalho", "Adilson Garcia", "Fábia Regina", "Andrea Guedes", "Luiz Marcos da Silva", "Laércio Mendes", "Alessandra Moro", "Ricardo Crispino", "Manoel Edi", "Socorro Pelaes", "Eduardo Kelson", "Flávio Cavalcante", "Christie Girão", "Elissandra Toscano", "Benjamin Lax", "Fabiano Castanho", "Jayme Ferreira", "Saullo Patrício Andrade", "Rodrigo Celestino", "Roberto Álvares", "Maricélia Campelo", "Neuza Rodrigues Barbosa", "Marco Valério dos Santos", "Jander Vilhena", "Anderson Batista", "Clarisse Alcântara Lax", "Afonso Pereira", "Marcos Rogério", "Ricardo Ferreira", "Klisiomar Dias", "Raimunda Clara Banha", "Eldete Aguiar", "David Zerbini", "Mauro Guilherme da Silva Couto", "Saullo Andrade", "Carolina Oliveira", "Rodrigo César Assis", "Roberto da Silva Alvares", "Milton Ferreira", "Joel Chagas", "Estela Maria Pinheiro do Nascimento", "Christie Damasceno Girão", "José Barreto", "Maria do Socorro Milhomem Monteiro Moro", "Márcio Augusto Alves", "Vinícius Carvalho", "Arthur Jacob", "Adauto Barbosa", "Alberto Eli", "Hélio Paulo Santos Furtado", "Rodrigo Assis", "Tatyana Cavalcante", "Wueber Duarte Penafort", "Alcino Moraes", "Adriano Nonaka", "Welder Tiago Santos Feitosa", "Marcelo Guimarães", "Jayme Henrique Ferreira", "Judith Gonçalves Teles", "Márcio Alves", "Alexandre Flávio Monteiro", "Elissandra Verardi", "André Luiz Araújo", "Gláucia Porpino", "João Paulo de Oliveira Furlan", "Lindalva Jardina", "Eder Abreu", "Alaor Azambuja", "Rodrigo Cesar Viana Assis", "Ivana Rios", "Nicolau Eládio Bassalo Crispino", "Jair José de Gouvêa Quintas", "Éder Abreu", "Igor Coutinho", "Júlio Kuhlmann", "Eraldo Afonso Zampa", "Fabia Nilci", "Clarisse Lax", "Manoel Brito", "Manuel Felipe", "Laercio Mendes", "Samile Simões Alcolumbre", "Eli Pinheiro", "Vinicius Mendonça Carvalho", "Marco Antônio Vicente", "Leonardo Rocha", "Ivana Lúcia Franco Cei", "Nilson Costa", "Fábia Martins", "Samile Brito", "Moisés Rivaldo", "Tiago Diniz", "Gláucia Crispino", "Samile de Brito", "Roberta Araújo Jacob", "Maricélia Assunção", "Arthur Senra Jacob", "Eliana Mena", "Ubirajara Éphina", "Marcelo José de Guimarães", "Felipe Menezes", "José Leite de Paula Neto", "Maria do Socorro Pelaes Braga", "Marcela Balduino", "Lindalva Gomes Jardina", "Estela Maria Sá", "Neusa Barbosa", "Marcos Costa", "Fábia Souza", "Vitor Medeiros dos Reis", "Pedro Leite", "Matheus Mendes", "Manoel Murrieta", "Danilo de Freitas Martins", "Estela Maria do Nascimento Sá", "Silvia de Souza Canela", "Flávio Costa Cavalcante", "Alexandre Medeiros", "Roberta Jacob", "Judith Telles", "Jorge William Fredi", "Carolina Pereira de Oliveira", "Pedro Maia", "Marco Antonio Vicente"];
@@ -1064,6 +1065,7 @@ function renderReports(){
  el('kpis').innerHTML=kp.map(k=>`<div class="kpi"><div class="n${k[2]?' sm':''}">${k[1]}</div><div class="l">${k[0]}</div></div>`).join('');
  renderNewsKpis();
  renderClipKpis();
+ renderAtualizacao();
  if(el('buscasub'))el('buscasub').textContent='Vídeos do canal @CanalMPAP com transcrição e notícias do portal mpap.mp.br · '+fmtN(DATA.length+NEWS.length)+' itens pesquisáveis';
  renderManualNums();
  renderHero();
@@ -1080,6 +1082,22 @@ function renderManualNums(){
   [horas+' h','de conteúdo'],
   [anos+' anos','de memória']
  ].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+function renderAtualizacao(){
+ if(!el('kpisAtual'))return;
+ const M=window.__META||{};
+ const iso=d=>{d=d||'';const m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:d.slice(0,10);};
+ const ult=(arr,k)=>{let u='';(arr||[]).forEach(x=>{const v=iso(x[k]);if(v>u)u=v;});return u?fmtBR(u):'-';};
+ let quando='-';
+ if(M.atualizado_em){const m=M.atualizado_em.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if(m)quando=`${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}`;}
+ const kp=[
+  ['Última atualização do painel (horário de Macapá)',quando,'sm'],
+  ['Vídeo mais recente',ult(window.__RAW,'data'),'sm'],
+  ['Notícia do portal mais recente',ult(window.__NEWS,'data'),'sm'],
+  ['Matéria de clipping mais recente',ult(window.__CLIPPING,'data'),'sm']
+ ];
+ el('kpisAtual').innerHTML=kp.map(k=>`<div class="kpi"><div class="n${k[2]?' sm':''}">${k[1]}</div><div class="l">${k[0]}</div></div>`).join('');
 }
 function renderClipKpis(){
  if(!el('kpisClip'))return;

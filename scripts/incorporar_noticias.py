@@ -54,6 +54,7 @@ def main():
     A.atualizar_index("news", A.gravar("__NEWS", "news", news))
     for n in sorted(add, key=lambda x: A.pdata(x["data"]) or dt.date.min):
         print(f"  + {n['data']}  {n.get('area', '—'):38.38}  {n['titulo'][:70]}")
+    A.gravar_meta()
     print(f"notícias: {len(news)}")
 
 

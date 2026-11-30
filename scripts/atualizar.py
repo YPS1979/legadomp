@@ -39,7 +39,7 @@ PADRAO = re.compile(r"^window\.(__[A-Z]+)=\(window\.__[A-Z]+\|\|\[\]\)\.concat\(
 def carregar():
     dados = {}
     for f in sorted(os.listdir(DADOS)):
-        if not f.endswith(".js"): continue
+        if not f.endswith(".js") or f == "meta.js": continue
         txt = open(os.path.join(DADOS, f), encoding="utf-8").read()
         m = PADRAO.match(txt)
         if not m: raise SystemExit(f"formato inesperado em {f}")
@@ -72,6 +72,12 @@ def atualizar_index(prefixo, nomes):
     novo = "".join(f'<script src="dados/{n}"></script>' for n in nomes)
     h = h[:tags[0].start()] + novo + h[tags[-1].end():]
     open(INDEX, "w", encoding="utf-8").write(h)
+
+def gravar_meta():
+    """dados/meta.js: data e hora (Macapá, UTC-3) da última atualização dos dados."""
+    agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="minutes")
+    open(os.path.join(DADOS, "meta.js"), "w", encoding="utf-8").write(
+        "window.__META=" + json.dumps({"atualizado_em": agora}) + ";")
 
 # ---------------------------------------------------------------- utilidades
 def norm(s):
@@ -308,6 +314,7 @@ def main():
     D = carregar()
     clip, raw, news = D["__CLIPPING"], D["__RAW"], D["__NEWS"]
     print(f"atual: {len(clip)} clipping · {len(raw)} vídeos · {len(news)} notícias")
+    mudou = False
 
     if not so_v:
         vistos = {c["url"] for c in clip}
@@ -321,6 +328,7 @@ def main():
             n = coletar_wp(veiculo, api, desde(veiculo), vistos | {x['url'] for x in novos})
             print(f"  {veiculo} desde {desde(veiculo)}: +{len(n)}"); novos += n
         enriquecer_clipping(novos, membros, news)
+        mudou = mudou or bool(novos)
         clip = sorted(clip + novos, key=lambda x: x.get("data", ""), reverse=True)
         atualizar_index("clipping", gravar("__CLIPPING", "clipping", clip))
         print(f"clipping: +{len(novos)} → {len(clip)}")
@@ -328,9 +336,11 @@ def main():
     if not so_c:
         nv = coletar_videos(raw)
         for v in nv: print(f"  vídeo novo: {v['data']} {v['t']}")
+        mudou = mudou or bool(nv)
         raw = sorted(raw + nv, key=lambda r: pdata(r["data"]) or dt.date.min, reverse=True)
         atualizar_index("raw", gravar("__RAW", "raw", raw))
         print(f"vídeos: +{len(nv)} → {len(raw)}")
+    if mudou: gravar_meta()   # só marca nova data/hora quando entrou dado novo
 
 if __name__ == "__main__":
     main()
