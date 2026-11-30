@@ -1087,17 +1087,13 @@ function renderManualNums(){
 }
 function renderLinhaCard(){
  const L=window.__LINHA;if(!el('kpisLinha')||!L)return;
- const top=(L.por_tipo||[])[0];
  const kp=[
   ['Marcos institucionais',fmtN(L.total)],
   ['Período',L.inicio+' → '+L.fim,'sm'],
-  ['Categorias',(L.por_tipo||[]).length],
-  top?['Categoria com mais marcos',top[0]+' ('+top[1]+')','sm']:null
- ].filter(Boolean);
+  ['Categorias',(L.por_tipo||[]).length]
+ ];
  el('kpisLinha').innerHTML=kp.map(k=>`<div class="kpi"><div class="n${k[2]?' sm':''}">${k[1]}</div><div class="l">${k[0]}</div></div>`).join('');
- const ult=(L.ultimos||[]).map(m=>`<li style="margin:3px 0"><b>${fmtBR(m.data)}</b> · ${esc(m.tipo)} — ${esc(m.titulo)}</li>`).join('');
- el('linhaUlt').innerHTML=(ult?`<div class="tag" style="font-weight:700;margin-bottom:4px">Marcos mais recentes</div><ul style="margin:0 0 10px;padding-left:18px;font-size:12.3px;line-height:1.5">${ult}</ul>`:'')
-  +`<button class="btn btn-glass btn-mini" id="abrirLinha">Abrir a Linha do Tempo →</button>`;
+ el('linhaUlt').innerHTML=`<button class="btn btn-glass btn-mini" id="abrirLinha">Abrir a Linha do Tempo →</button>`;
  el('abrirLinha').onclick=()=>{const t=document.querySelector('.tab[data-t="linha"]');if(t){t.click();window.scrollTo(0,0);}};
 }
 function renderAtualizacao(){
