@@ -19,7 +19,25 @@ def listar_canal(cid):
     return json.loads(out).get("entries") or []
 
 
-def detalhes(vid):
+def detalhes(vid, tentativas=4):
+    """Data, título e descrição lidos da página do vídeo. O YouTube às vezes pede verificação
+    anti-robô: espera e tenta de novo; por último tenta o yt-dlp."""
+    import re, time, urllib.request
+    for k in range(tentativas):
+        try:
+            req = urllib.request.Request(f"https://www.youtube.com/watch?v={vid}&hl=pt-BR", headers={
+                "User-Agent": A.UA, "Accept-Language": "pt-BR", "Cookie": "SOCS=CAI; CONSENT=YES+cb"})
+            h = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+            d = re.search(r'"uploadDate":"(\d{4})-(\d{2})-(\d{2})', h)
+            if d:
+                t = re.search(r'<meta name="title" content="([^"]*)"', h)
+                ds = re.search(r'"shortDescription":"((?:[^"\\]|\\.)*)"', h)
+                return {"upload_date": "".join(d.groups()),
+                        "title": A.html.unescape(t.group(1)) if t else "",
+                        "description": json.loads('"' + ds.group(1) + '"') if ds else ""}
+        except Exception:
+            pass
+        time.sleep(20 * (k + 1))
     out = subprocess.run(YT + ["-J", "--skip-download", f"https://www.youtube.com/watch?v={vid}"],
                          capture_output=True, text=True, timeout=180).stdout
     return json.loads(out) if out.strip() else None
@@ -40,12 +58,12 @@ def main():
             if A.termo_tv(e.get("title") or "", nomes_rx): cand.append(e)
         n = 0
         for e in cand:
-            d = detalhes(e["id"])
-            if not d: continue
+            d = detalhes(e["id"]); __import__("time").sleep(3)
+            if not d: print(f"  sem acesso: {e['id']} {e.get('title','')[:70]}"); continue
             titulo, desc = (d.get("title") or e.get("title") or "").strip(), (d.get("description") or "").strip()
             termo = A.termo_tv(titulo + " " + desc, nomes_rx)
             ud = d.get("upload_date") or ""
-            if not termo or len(ud) != 8: continue
+            if not termo or len(ud) != 8: print(f"  descartado ({'outro lugar/MPF/MPT' if len(ud)==8 else 'sem data'}): {titulo[:80]}"); continue
             novos.append({"url": f"https://www.youtube.com/watch?v={e['id']}", "titulo": titulo,
                           "resumo": (desc or titulo)[:280], "texto": desc or titulo,
                           "data": f"{ud[:4]}-{ud[4:6]}-{ud[6:]}", "veiculo": veiculo, "secao": [],
