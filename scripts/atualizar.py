@@ -30,7 +30,7 @@ CHUNK = 11_500_000                         # bytes por arquivo de dados (limite 
 FOLGA_DIAS = 10                            # recoleta a partir de (última data do veículo − folga)
 TERMOS = ["Ministério Público do Amapá", "Ministério Público do Estado do Amapá",
           "MP-AP", "MPAP", "MP do AP", "MP do Amapá"]
-REL = re.compile(r"(?<![a-z0-9])(ministerio publico do (estado do )?amapa|mp[- ]?ap|mpap|mp do amapa)(?![a-z0-9])", re.I)
+REL = re.compile(r"(?<![a-z0-9])(ministerio publico do (estado do )?amapa|mp[- /]?ap|mpap|mp do (ap|amapa))(?![a-z0-9])", re.I)
 TAG_RE = re.compile(r"<[^>]+>")
 
 # ---------------------------------------------------------------- dados/*.js
