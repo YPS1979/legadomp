@@ -720,6 +720,14 @@ body.dark .clipia-out a{color:#7db8e8}
 body.dark .expmenu-pop{background:#16283a;border-color:rgba(255,255,255,.12)}
 body.dark .expitem{color:#e6edf3}body.dark .expitem:hover{background:rgba(255,255,255,.06)}
 body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
+
+/* botão Recolher no quadro do Perguntar ao Claude */
+.clipia{position:relative}
+.clipia-fechar{position:absolute;top:10px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;
+ border:1px solid rgba(0,112,176,.25);background:#fff;color:#004f7c;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.clipia-fechar:hover{border-color:#0070b0;background:#eef6fc}
+.clipia .clipia-top{padding-right:96px}
+body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color:rgba(255,255,255,.16)}
 </style></head><body>
 <button id="themeToggle" title="Alternar tema" aria-label="Alternar tema claro/escuro">
  <svg id="iconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -2794,5 +2802,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const box=document.getElementById('lnExp');if(!box)return;
  box.addEventListener('click',e=>{const b=e.target.closest('.expitem');if(!b)return;({txt,csv,pdf})[b.dataset.fmt]();});
 })();
+</script>
+<script>
+// "Recolher" no quadro do Perguntar ao Claude (todas as abas): esconde o quadro e mantém pergunta e resposta
+document.querySelectorAll('section.clipia').forEach(sec=>{
+ const b=document.createElement('button');b.type='button';b.className='clipia-fechar';b.innerHTML='Recolher <span aria-hidden="true">▴</span>';
+ b.setAttribute('aria-label','Recolher o quadro Perguntar ao Claude');sec.prepend(b);
+ b.addEventListener('click',()=>{sec.hidden=true;const ab=document.querySelector('[aria-controls="'+sec.id+'"]');
+  if(ab){ab.setAttribute('aria-expanded','false');ab.focus();ab.scrollIntoView({block:'nearest'});}});
+});
 </script>
 </body></html>
