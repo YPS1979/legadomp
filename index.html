@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 /* movimento: curva Apple + entrada suave dos resultados */
-.card,.kpi,.sec,.chip,.snip,.abtn,.rbtn,.thumb,#themeToggle,#pbtn,#fbtn,#lbtn,#sbtn,#clipBuscar,#slbtn,#clipLimpar,#sdbtn,.sfsrc{
+.card,.kpi,.sec,.chip,.snip,.abtn,.rbtn,.thumb,#themeToggle,#pbtn,#fbtn,#lbtn,#sbtn,#clipBuscar,#lnBuscar,#slbtn,#clipLimpar,#lnFLimpar,#sdbtn,.sfsrc{
  transition-timing-function:cubic-bezier(.22,1,.36,1)}
 @keyframes glassIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
 #sres .card,#results .card{animation:glassIn .42s cubic-bezier(.22,1,.36,1) both}
@@ -226,11 +226,11 @@ body.dark .subtab.active{background:var(--blue);color:#fff}
 #q:focus,#sq:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,61,102,.13),0 10px 30px rgba(11,61,102,.16);transform:translateY(-1px)}
 #q,#sq{transition:border-color .25s,box-shadow .3s,transform .3s cubic-bezier(.22,1,.36,1)}
 .srow{display:flex;align-items:center;gap:10px;margin:12px 6px 0;flex-wrap:wrap}
-#pbtn,#fbtn,#lbtn,#sbtn,#clipBuscar,#slbtn,#clipLimpar,#sdbtn,.sfsrc{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.7);
+#pbtn,#fbtn,#lbtn,#sbtn,#clipBuscar,#lnBuscar,#slbtn,#clipLimpar,#lnFLimpar,#sdbtn,.sfsrc{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.7);
  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.45));
  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
  box-shadow:0 3px 12px rgba(11,61,102,.10),inset 0 1px 0 rgba(255,255,255,.9);font:inherit;font-size:12.3px;font-weight:600;color:#33465c;cursor:pointer;transition:.18s}
-#pbtn:hover,#fbtn:hover,#lbtn:hover,#sbtn:hover,#clipBuscar:hover,#slbtn:hover,#clipLimpar:hover,#sdbtn:hover,.sfsrc:hover{border-color:var(--blue);color:var(--blue-d);
+#pbtn:hover,#fbtn:hover,#lbtn:hover,#sbtn:hover,#clipBuscar:hover,#lnBuscar:hover,#slbtn:hover,#clipLimpar:hover,#lnFLimpar:hover,#sdbtn:hover,.sfsrc:hover{border-color:var(--blue);color:var(--blue-d);
  transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,61,102,.20),inset 0 1px 0 rgba(255,255,255,.95)}
 /* caixa suspensa em pílula (filtro de programa) */
 /* caixa suspensa: aparência nativa do sistema (previsível em qualquer navegador),
@@ -247,8 +247,8 @@ body.dark .subtab.active{background:var(--blue);color:#fff}
 body.dark .selpill{background-color:rgba(24,38,54,.7);border-color:rgba(255,255,255,.16);color:#c9dcec;color-scheme:dark}
 body.dark .selpill.has{background-color:var(--blue);color:#fff;border-color:var(--blue)}
 body.dark .selpill option{color:#e8f1f9;background:#16283a}
-#pbtn:active,#fbtn:active,#lbtn:active,#sbtn:active,#clipBuscar:active,#slbtn:active,#clipLimpar:active,#sdbtn:active,.sfsrc:active{transform:translateY(0) scale(.95);box-shadow:0 2px 8px rgba(11,61,102,.16)}
-#pbtn svg,#fbtn svg,#lbtn svg,#sbtn svg,#clipBuscar svg,#slbtn svg,#clipLimpar svg,#sdbtn svg{width:15px;height:15px}
+#pbtn:active,#fbtn:active,#lbtn:active,#sbtn:active,#clipBuscar:active,#lnBuscar:active,#slbtn:active,#clipLimpar:active,#lnFLimpar:active,#sdbtn:active,.sfsrc:active{transform:translateY(0) scale(.95);box-shadow:0 2px 8px rgba(11,61,102,.16)}
+#pbtn svg,#fbtn svg,#lbtn svg,#sbtn svg,#clipBuscar svg,#lnBuscar svg,#slbtn svg,#clipLimpar svg,#lnFLimpar svg,#sdbtn svg{width:15px;height:15px}
 #fbtn .fct{display:none;background:var(--blue);color:#fff;font-size:11.2px;font-weight:700;border-radius:999px;padding:1px 6px}
 #fbtn.has .fct{display:inline}
 #sdbtn .dct{display:none;background:var(--blue);color:#fff;font-size:11.2px;font-weight:700;border-radius:999px;padding:1px 6px}
@@ -552,10 +552,10 @@ body:not(.dark) input,body:not(.dark) select,body:not(.dark) textarea{color-sche
 #clipq,#clipini,#clipfim,.dinp{background:#fff;color:#1d2733}
 body.dark #q,body.dark #clipq,body.dark #clipini,body.dark #clipfim,body.dark .dinp,body.dark .inp,body.dark select,body.dark .chk{background:rgba(20,32,46,.7);border-color:rgba(255,255,255,.14);color:var(--tx)}
 body.dark #q{box-shadow:0 4px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)}
-body.dark .chip,body.dark #pbtn,body.dark #fbtn,body.dark #lbtn,body.dark #sbtn,body.dark #clipBuscar,body.dark #slbtn,body.dark #clipLimpar,body.dark #sdbtn,body.dark .sfsrc,body.dark .abtn,body.dark .btn.ghost,body.dark .fdet>summary{
+body.dark .chip,body.dark #pbtn,body.dark #fbtn,body.dark #lbtn,body.dark #sbtn,body.dark #clipBuscar,body.dark #lnBuscar,body.dark #slbtn,body.dark #clipLimpar,body.dark #lnFLimpar,body.dark #sdbtn,body.dark .sfsrc,body.dark .abtn,body.dark .btn.ghost,body.dark .fdet>summary{
  background:rgba(24,38,54,.7);border-color:rgba(255,255,255,.16);color:#c9dcec}
 body.dark .chip:hover{background:var(--blue);border-color:var(--blue);color:#fff}
-body.dark #pbtn:hover,body.dark #fbtn:hover,body.dark #lbtn:hover,body.dark #sbtn:hover,body.dark #clipBuscar:hover,body.dark #slbtn:hover,body.dark #clipLimpar:hover,body.dark #sdbtn:hover,body.dark .sfsrc:hover{color:#eaf3fb}
+body.dark #pbtn:hover,body.dark #fbtn:hover,body.dark #lbtn:hover,body.dark #sbtn:hover,body.dark #clipBuscar:hover,body.dark #lnBuscar:hover,body.dark #slbtn:hover,body.dark #clipLimpar:hover,body.dark #lnFLimpar:hover,body.dark #sdbtn:hover,body.dark .sfsrc:hover{color:#eaf3fb}
 body.dark a.btn.ghost:hover,body.dark button.btn.ghost:hover,body.dark label.btn.ghost:hover{
  background:rgba(64,130,190,.25);color:#eaf3fb;border-color:rgba(120,180,230,.5)}
 body.dark .snip{background:rgba(30,48,66,.65);color:#cfe0ee}
@@ -668,7 +668,7 @@ body.dark .sfsrc.on,body.dark .tmbtn.on,body.dark .selpill.has,body.dark #sdbtn.
 .selpill.has:hover{color:#1d2733!important}
 #fbtn .fct,#sdbtn .dct{background:#007030;color:#fff}
 /* botões claros: realce azul ao passar o mouse */
-#pbtn:hover,#fbtn:hover,#lbtn:hover,#sbtn:hover,#clipBuscar:hover,#slbtn:hover,#clipLimpar:hover,#sdbtn:hover,.sfsrc:hover,.selpill:hover{border-color:#0070b0;color:#004f7c}
+#pbtn:hover,#fbtn:hover,#lbtn:hover,#sbtn:hover,#clipBuscar:hover,#lnBuscar:hover,#slbtn:hover,#clipLimpar:hover,#lnFLimpar:hover,#sdbtn:hover,.sfsrc:hover,.selpill:hover{border-color:#0070b0;color:#004f7c}
 .chip:hover{background:linear-gradient(120deg,#007030,#0070b0);border-color:transparent;color:#fff}
 .btn.ghost{color:#004f7c;border-color:rgba(0,112,176,.25)}
 a.btn.ghost:hover,button.btn.ghost:hover,label.btn.ghost:hover{border-color:#0070b0;color:#004f7c;background:#fff}
@@ -839,11 +839,15 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
    <div class="num" id="lnHeroNums"></div>
   </div>
  </section>
+ <div style="margin:0 0 10px">
+  <input id="lnQ" type="search" placeholder="Filtrar por palavra…" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.15);font:inherit;font-size:13.5px;background:#fff;color:#1d2733;color-scheme:light">
+ </div>
  <div id="lnFiltros" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
+  <button id="lnBuscar" type="button" title="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Pesquisar</button>
+  <button id="lnFLimpar" type="button" title="Limpar todos os filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Limpar</button>
   <select id="lnFm" title="Categoria" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff"></select>
   <select id="lnFmb" title="Membro citado" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;max-width:260px"></select>
   <select id="lnFun" title="Unidade citada" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;max-width:280px"></select>
-  <button class="btn btn-glass" id="lnFLimpar" type="button">Limpar</button>
   <span class="tag" id="lnFInfo" role="status" aria-live="polite"></span>
  </div>
  <div id="lnIaBar" style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;z-index:60"><button class="btn btn-ia" id="lnIaBtn" type="button" aria-expanded="false" aria-controls="lnIa">✦ Perguntar ao Claude</button>
@@ -1070,7 +1074,8 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
     <h3><span class="man-n">4</span> Linha do Tempo — a memória institucional</h3>
     <p>Os marcos do MP-AP desde 1991, ano a ano: posses, eleições do PGJ, remoções e promoções, Corregedoria-Geral, concursos, inovação, reconhecimentos e os registros do Memorial — inclusive marcos de 1998 a 2011 tirados do portal antigo.</p>
     <ul class="man-list">
-     <li><b>Categoria, Membro e Unidade</b> — os filtros ficam no alto da aba, logo abaixo do título, e mostram quantos marcos aparecem (ex.: “50 de 300 marcos”). Filtram por categoria, por membro do MP-AP citado e por unidade citada (Promotorias, CAOs, Corregedoria, Ouvidoria, GAECO e outras), combinados; <b>Limpar</b> volta a mostrar tudo. A régua de anos e décadas leva direto ao período. Membros e unidades são reconhecidos no título, no resumo e no texto da notícia ligada ao marco, inclusive com nomes completos (ex.: “Ivana Lúcia Franco Cei”).</li>
+     <li><b>Palavra, Pesquisar e Limpar</b> — a caixa de palavras procura no título e no resumo dos marcos (Enter ou Pesquisar); Limpar zera todos os filtros.</li>
+     <li><b>Categoria, Membro e Unidade</b> — os filtros ficam logo abaixo da caixa de palavras, e mostram quantos marcos aparecem (ex.: “50 de 300 marcos”). Filtram por categoria, por membro do MP-AP citado e por unidade citada (Promotorias, CAOs, Corregedoria, Ouvidoria, GAECO e outras), combinados; <b>Limpar</b> volta a mostrar tudo. A régua de anos e décadas leva direto ao período. Membros e unidades são reconhecidos no título, no resumo e no texto da notícia ligada ao marco, inclusive com nomes completos (ex.: “Ivana Lúcia Franco Cei”).</li>
      <li><b>✦ Perguntar ao Claude</b> e <b>Exportar ▾</b> — ficam logo abaixo dos filtros e trabalham só com os marcos filtrados: o Claude responde dentro do filtro escolhido, citando os marcos com link, e o Exportar gera Marcos (.txt), Planilha (.csv) e Linha do tempo (PDF) com o mesmo recorte.</li>
     </ul>
    </div>
@@ -2770,14 +2775,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  U.forEach(u=>{if(cu[u.n]&&!vistos.has(u.n)){(grp[u.g]=grp[u.g]||[]).push(u.n);vistos.add(u.n);}});
  const resto=Object.keys(cu).filter(v=>!vistos.has(v)).sort();if(resto.length)grp['Outras']=resto;
  $('lnFun').innerHTML='<option value="">Unidade: todas</option>'+Object.entries(grp).map(([g,a])=>'<optgroup label="'+esc(g)+'">'+a.map(v=>opt(v,cu[v])).join('')+'</optgroup>').join('');
- window.lnFiltro=()=>({tipo:$('lnFm').value,membro:$('lnFmb').value,unidade:$('lnFun').value});
- window.lnFiltrados=()=>{const f=lnFiltro();return L.filter(m=>(!f.tipo||m.tipo===f.tipo)&&(!f.membro||(m.membros||[]).includes(f.membro))&&(!f.unidade||(m.unidades||[]).includes(f.unidade)));};
- window.lnSync=()=>{const f=lnFiltro(),n=lnFiltrados().length,algum=!!(f.tipo||f.membro||f.unidade);
+ const fold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ window.lnFiltro=()=>({palavra:$('lnQ').value.trim(),tipo:$('lnFm').value,membro:$('lnFmb').value,unidade:$('lnFun').value});
+ window.lnTemPalavra=(m,q)=>{const ws=fold(q).split(/\s+/).filter(Boolean);if(!ws.length)return true;const t=fold([m.titulo,m.res,m.tipo,(m.membros||[]).join(' '),(m.unidades||[]).join(' ')].join(' '));return ws.every(w=>t.includes(w));};
+ window.lnFiltrados=()=>{const f=lnFiltro();return L.filter(m=>lnTemPalavra(m,f.palavra)&&(!f.tipo||m.tipo===f.tipo)&&(!f.membro||(m.membros||[]).includes(f.membro))&&(!f.unidade||(m.unidades||[]).includes(f.unidade)));};
+ window.lnSync=()=>{const f=lnFiltro(),n=lnFiltrados().length,algum=!!(f.palavra||f.tipo||f.membro||f.unidade);
   ['lnFm','lnFmb','lnFun'].forEach(i=>$(i).classList.toggle('has',!!$(i).value));
   $('lnFInfo').textContent=algum?n+' de '+L.length+' marcos':L.length+' marcos';
   const fr=$('linhaf');if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage({lnFiltro:f},'*');}catch(_){}};
  ['lnFm','lnFmb','lnFun'].forEach(i=>$(i).addEventListener('change',lnSync));
- $('lnFLimpar').addEventListener('click',()=>{['lnFm','lnFmb','lnFun'].forEach(i=>$(i).value='');lnSync();});
+ let tq=null;$('lnQ').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(lnSync,350);});
+ $('lnQ').addEventListener('keydown',e=>{if(e.key==='Enter')lnSync();});
+ $('lnBuscar').addEventListener('click',lnSync);
+ $('lnFLimpar').addEventListener('click',()=>{['lnQ','lnFm','lnFmb','lnFun'].forEach(i=>$(i).value='');lnSync();});
  lnSync();
 })();
 </script>
@@ -2795,7 +2805,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  function filtrar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
   const tp=fold(inp.tipo),de=String(inp.de||''),ate=String(inp.ate||''),mb=fold(inp.membro),un=fold(inp.unidade);const out=[];
   const F=window.lnFiltro?lnFiltro():{};
-  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;const mm=L[o.i];if(F.tipo&&mm.tipo!==F.tipo)continue;if(F.membro&&!(mm.membros||[]).includes(F.membro))continue;if(F.unidade&&!(mm.unidades||[]).includes(F.unidade))continue;if(mb&&!(mm.membros||[]).some(x=>fold(x).includes(mb)))continue;if(un&&!(mm.unidades||[]).some(x=>fold(x).includes(un)))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
+  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;const mm=L[o.i];if(F.tipo&&mm.tipo!==F.tipo)continue;if(F.membro&&!(mm.membros||[]).includes(F.membro))continue;if(F.unidade&&!(mm.unidades||[]).includes(F.unidade))continue;if(F.palavra&&window.lnTemPalavra&&!lnTemPalavra(mm,F.palavra))continue;if(mb&&!(mm.membros||[]).some(x=>fold(x).includes(mb)))continue;if(un&&!(mm.unidades||[]).some(x=>fold(x).includes(un)))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
    let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=3;if(o.r.includes(w))sc+=1;}
    if(termos.length&&sc<Math.max(1,Math.ceil(termos.length/2)))continue;out.push([sc,o]);}
   return out.sort((a,b)=>b[0]-a[0]||(a[1].d<b[1].d?-1:1));}
@@ -2862,8 +2872,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dBR=d=>d.length===10?d.split('-').reverse().join('/'):d;
  function valIf(id){const m={'f-m':'lnFm','f-mb':'lnFmb','f-un':'lnFun'}[id];const e=document.getElementById(m);return e?e.value:'';}
- function filtroAtual(){return [valIf('f-m'),valIf('f-mb'),valIf('f-un')].filter(Boolean).join(' · ');}
- function marcos(){const t=valIf('f-m'),mb=valIf('f-mb'),un=valIf('f-un');return L.filter(m=>(!t||m.tipo===t)&&(!mb||(m.membros||[]).includes(mb))&&(!un||(m.unidades||[]).includes(un))).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
+ function filtroAtual(){const q=(document.getElementById('lnQ')||{}).value||'';return [q.trim()&&('“'+q.trim()+'”'),valIf('f-m'),valIf('f-mb'),valIf('f-un')].filter(Boolean).join(' · ');}
+ function marcos(){const t=valIf('f-m'),mb=valIf('f-mb'),un=valIf('f-un'),q=(document.getElementById('lnQ')||{}).value||'';return L.filter(m=>(!window.lnTemPalavra||lnTemPalavra(m,q))&&(!t||m.tipo===t)&&(!mb||(m.membros||[]).includes(mb))&&(!un||(m.unidades||[]).includes(un))).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
  const hoje=()=>new Date().toLocaleDateString('pt-BR');
  const sufixo=()=>{const t=filtroAtual();return t?'_'+t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').toLowerCase():'';};
  const nomeData=()=>hoje().replace(/\//g,'-');

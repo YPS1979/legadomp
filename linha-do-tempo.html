@@ -131,7 +131,7 @@ header.topo{display:none}
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb");</script>
 <script>window.addEventListener('message',function(e){var f=e.data&&e.data.lnFiltro;if(!f)return;
  var put=function(id,v){var s=document.getElementById(id);if(!s)return;v=v||'';s.value=v;if(s.value!==v){var o=document.createElement('option');o.value=o.textContent=v;s.appendChild(o);s.value=v;}};
- put('f-mb',f.membro);put('f-un',f.unidade);put('f-m',f.tipo);var s=document.getElementById('f-m');if(s)s.dispatchEvent(new Event('change'));});</script>
+ window.__lnQ=String(f.palavra||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).filter(Boolean);put('f-mb',f.membro);put('f-un',f.unidade);put('f-m',f.tipo);var s=document.getElementById('f-m');if(s)s.dispatchEvent(new Event('change'));});</script>
 <section class="hero" aria-labelledby="titulo">
  <div class="in">
   <span class="kick">Memória institucional</span>
@@ -2303,7 +2303,8 @@ header.topo{display:none}
   var aplicar=function(){
    var f=sel.value,fm=(pn.querySelector('#f-mb')||{}).value||'',fu=(pn.querySelector('#f-un')||{}).value||'';
    var tem=function(v,x){return !x||('|'+(v||'')+'|').indexOf('|'+x+'|')>=0};
-   var n=0;pn.querySelectorAll('.marco').forEach(function(m){var ok=(!f||m.dataset.tipo===f)&&tem(m.dataset.membros,fm)&&tem(m.dataset.unidades,fu);m.hidden=!ok;if(ok)n++});
+   var Q=window.__lnQ||[],temQ=function(m){if(!Q.length)return true;var t=(m.textContent+' '+(m.dataset.membros||'')+' '+(m.dataset.unidades||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return Q.every(function(w){return t.indexOf(w)>=0})};
+   var n=0;pn.querySelectorAll('.marco').forEach(function(m){var ok=temQ(m)&&(!f||m.dataset.tipo===f)&&tem(m.dataset.membros,fm)&&tem(m.dataset.unidades,fu);m.hidden=!ok;if(ok)n++});
    pn.querySelectorAll('.mes').forEach(function(ms){var p=ms.nextElementSibling,vis=false;while(p&&!p.classList.contains('mes')){if(!p.hidden)vis=true;p=p.nextElementSibling}ms.hidden=!vis});
    pn.querySelectorAll('.bloco-ano').forEach(function(b){b.hidden=!b.querySelector('.marco:not([hidden])');});regua(pn);
    var k=0;pn.querySelectorAll('.marco:not([hidden])').forEach(function(m){m.classList.toggle('esq',k%2===0);m.classList.toggle('dir',k%2===1);k++});st.textContent=n+' itens exibidos';if(anim){montar(pn);window.scrollTo({top:pn.offsetTop,behavior:'auto'})}
