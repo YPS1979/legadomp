@@ -168,9 +168,10 @@ body.dark .btn-glass.btn-gray:hover{background:linear-gradient(140deg,rgba(170,1
  box-shadow:0 4px 14px rgba(3,20,36,.22),inset 0 1px 0 rgba(255,255,255,.25)}
 .tab:hover svg{transform:scale(1.12)}
 .tab:active{transform:translateX(3px) scale(.97)}
-.tab.active{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14));color:#fff;
- border-color:rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(3,20,36,.26),inset 0 1px 0 rgba(255,255,255,.4)}
-.tab.active::after{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.85)}
+.tab.active{background:#f0c000;color:#1d2733;font-weight:700;border-color:rgba(255,255,255,.35);
+ box-shadow:0 6px 18px rgba(0,40,20,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.tab.active svg{color:#1d2733}
+.tab.active::after{display:none}
 .side .foot{margin-top:auto;font-size:9.7px;color:rgba(255,255,255,.55);padding:10px 6px 2px;border-top:1px solid rgba(255,255,255,.15);line-height:1.5}
 .side .foot .dev{display:block}
 .side .foot .dev b{color:inherit;font-size:10px;font-weight:400}
@@ -534,7 +535,7 @@ body.dark::before{background-color:#0c141d;background-image:
  radial-gradient(500px 380px at 16% 84%,rgba(190,150,50,.12),transparent 70%),
  radial-gradient(580px 440px at 84% 94%,rgba(64,130,190,.16),transparent 70%)}
 body.dark .side{background:linear-gradient(175deg,#004d22 0%,#00507e 62%,#003657 100%);border-right-color:rgba(255,255,255,.1)}
-body.dark .tab.active{background:rgba(255,255,255,.18);color:#fff}
+body.dark .tab.active{background:#e0b400;color:#1d2733}
 body.dark .sec,body.dark .fpanel{background:linear-gradient(135deg,rgba(26,40,56,.72),rgba(16,26,38,.5));
  border-color:rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
 body.dark .sec:hover{box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -623,10 +624,10 @@ body.dark .thumb{background:#1a2836}
  .nav .tab{flex-direction:column;gap:2px;padding:5px 2px;font-size:10.5px;justify-content:center;align-items:center;text-align:center;border-radius:10px;min-width:0;overflow:hidden;text-overflow:ellipsis}
  .nav .tab svg{width:20px;height:20px}
  .nav .tab{color:#5b6b7a!important;background:none!important;box-shadow:none!important}
- .nav .tab.active{color:#0070b0!important;background:rgba(0,112,176,.12)!important}
+ .nav .tab.active{color:#1d2733!important;background:#f0c000!important}
  .nav .tab.active::after{display:none}
  body.dark .nav .tab{color:rgba(255,255,255,.6)!important}
- body.dark .nav .tab.active{color:#fff!important;background:rgba(255,255,255,.14)!important}
+ body.dark .nav .tab.active{color:#1d2733!important;background:#e0b400!important}
  .main{padding-bottom:84px}
  #linhaf{height:calc(100vh - 150px)!important;border-radius:12px!important}
 }

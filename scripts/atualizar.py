@@ -183,6 +183,40 @@ def coletar_wp(veiculo, api, desde, vistos):
             page += 1; time.sleep(1)
     return list(novos.values())
 
+
+# Canais de TV do Amapá no YouTube (clipping de vídeos). Lidos pelo RSS do canal: os 15 envios
+# mais recentes, com data exata e descrição; entram os que citam o MP-AP no título ou na descrição.
+CANAIS_TV = [("NC TV Band Amapá", "UCn4NDp2hqnUHuRshFzSclnQ"),
+             ("TV Equinócio", "UCODVHfwjtQVNAeeGgBB4A7A"),
+             ("TV Diário Macapá", "UCldHqpe1Ahuhl93t_1C_nfQ")]
+
+
+def coletar_youtube_canais(vistos):
+    novos = []
+    for veiculo, cid in CANAIS_TV:
+        try:
+            req = urllib.request.Request(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", headers={"User-Agent": UA})
+            xml = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"  {veiculo}: erro no RSS ({e})"); continue
+        n = 0
+        for e in re.findall(r"<entry>(.*?)</entry>", xml, re.S):
+            vid = re.search(r"<yt:videoId>(.*?)<", e).group(1)
+            url = f"https://www.youtube.com/watch?v={vid}"
+            if url in vistos: continue
+            titulo = html.unescape(re.search(r"<title>(.*?)</title>", e, re.S).group(1)).strip()
+            m = re.search(r"<media:description>(.*?)</media:description>", e, re.S)
+            desc = html.unescape(m.group(1)).strip() if m else ""
+            if not REL.search(norm(titulo + " " + desc)): continue
+            termo = next((t for t in TERMOS if norm(t).lower() in norm(titulo + " " + desc).lower()), "MP-AP")
+            novos.append({"url": url, "titulo": titulo, "resumo": (desc or titulo)[:280], "texto": desc or titulo,
+                          "data": re.search(r"<published>(.*?)<", e).group(1)[:10], "veiculo": veiculo,
+                          "secao": [], "tipo": "Vídeo (YouTube)", "thumb": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
+                          "termo": termo})
+            n += 1
+        print(f"  {veiculo} (YouTube): +{n}")
+    return novos
+
 # ---------------------------------------------------------------- enriquecimento
 TAX = build_taxo()
 def classifica(texto):
@@ -356,6 +390,7 @@ def main():
         for veiculo, api in WP:
             n = coletar_wp(veiculo, api, desde(veiculo), vistos | {x['url'] for x in novos})
             print(f"  {veiculo} desde {desde(veiculo)}: +{len(n)}"); novos += n
+        novos += coletar_youtube_canais(vistos | {x["url"] for x in novos})
         enriquecer_clipping(novos, membros, news)
         mudou = mudou or bool(novos)
         clip = sorted(clip + novos, key=lambda x: x.get("data", ""), reverse=True)
