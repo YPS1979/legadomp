@@ -674,6 +674,31 @@ body.dark .sfsrc.on,body.dark .tmbtn.on,body.dark .selpill.has,body.dark #sdbtn.
 a.btn.ghost:hover,button.btn.ghost:hover,label.btn.ghost:hover{border-color:#0070b0;color:#004f7c;background:#fff}
 body.dark .btn.ghost{color:#c9dcec}
 body.dark #sq{background:rgba(20,32,46,.7);border-color:rgba(255,255,255,.14);color:var(--tx);box-shadow:0 4px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* ---- Clipping: Perguntar ao Claude ---- */
+.btn-ia{background:#f0c000!important;color:#1d2733!important;border:1px solid #f0c000!important;font-weight:700}
+.btn-ia:hover{background:#e0b400!important}
+.clipia{margin:4px 0 14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.72);
+ border:1px solid rgba(0,112,176,.22);box-shadow:0 6px 20px rgba(0,79,124,.10)}
+.clipia-top{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.clipia-top b{color:#004f7c;font-size:14px}
+.clipia textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,0,0,.15);
+ font:inherit;font-size:13.5px;resize:vertical;background:#fff;color:#1d2733}
+.clipia textarea:focus{outline:none;border-color:#0070b0;box-shadow:0 0 0 3px rgba(0,112,176,.15)}
+.clipia-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.clipia-sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.clipia-sug button{font:inherit;font-size:11.8px;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,112,176,.25);
+ background:#fff;color:#004f7c;cursor:pointer}
+.clipia-sug button:hover{border-color:#0070b0;background:#eef6fc}
+.clipia-out{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;border-left:3px solid #007030;
+ font-size:13.5px;line-height:1.6;color:#1d2733;max-height:560px;overflow:auto}
+.clipia-out p{margin:0 0 9px}.clipia-out p:last-child{margin-bottom:0}
+.clipia-out a{color:#0070b0;font-weight:600;text-decoration:none}.clipia-out a:hover{text-decoration:underline}
+body.dark .clipia{background:rgba(24,38,54,.7);border-color:rgba(255,255,255,.14)}
+body.dark .clipia-top b{color:#9ac6ea}
+body.dark .clipia textarea,body.dark .clipia-out,body.dark .clipia-sug button{background:rgba(20,32,46,.8);color:#e6edf3;border-color:rgba(255,255,255,.16)}
+body.dark .clipia-out a{color:#7db8e8}
+[hidden]:not([hidden=until-found i]){display:none!important}
 </style></head><body>
 <button id="themeToggle" title="Alternar tema" aria-label="Alternar tema claro/escuro">
  <svg id="iconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -829,7 +854,19 @@ body.dark #sq{background:rgba(20,32,46,.7);border-color:rgba(255,255,255,.14);co
     <button class="btn btn-glass" id="clipDlRes">Baixar resumos .txt</button>
     <button class="btn btn-glass" id="clipDlTxt">Baixar textos completos .txt</button>
     <button class="btn btn-glass" id="clipBoletim">Boletim em PDF</button>
+    <button class="btn btn-ia" id="clipIaBtn" type="button" hidden aria-expanded="false" aria-controls="clipIa">✦ Perguntar ao Claude</button>
    </div>
+   <section id="clipIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o clipping">
+    <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nas matérias do clipping e responde citando as fontes. Usa a sua conta Claude.</span></div>
+    <textarea id="clipIaQ" rows="2" placeholder="Ex.: O que a imprensa publicou sobre o MP-AP e a saúde em Santana em 2025?"></textarea>
+    <div class="clipia-acts">
+     <button class="btn" id="clipIaGo" type="button">Perguntar</button>
+     <button class="btn ghost" id="clipIaStop" type="button" hidden>Parar</button>
+     <span class="tag" id="clipIaSt" role="status" aria-live="polite"></span>
+    </div>
+    <div class="clipia-sug" id="clipIaSug"></div>
+    <div id="clipIaOut" class="clipia-out" hidden></div>
+   </section>
    <div id="cliptl" class="cliptl"></div>
    <div id="cliplist" style="margin-top:10px"></div>
    <div id="clipmais" style="margin:10px 0 4px"></div>
@@ -2191,4 +2228,100 @@ build();applyCfg();applyTheme();renderReports();fillPeriodo();
 semSearch();
 </script></main></div></body></html>
 
+<script>
+// ---- Clipping: Perguntar ao Claude (capacidade "sample" da página publicada) ----
+(function(){
+ const $=id=>document.getElementById(id);
+ const C=window.__CLIPPING||[];
+ const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const idx=C.map((c,i)=>({i,t:fold(c.titulo),r:fold(c.resumo),x:fold(c.texto),v:fold(c.veiculo),a:fold(c.area),m:fold((c.membros||[]).join(' ')),d:c.data||''}));
+ const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
+ function buscar(inp){
+  const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+  const de=String(inp.de||''),ate=String(inp.ate||''),vei=fold(inp.veiculo),ar=fold(inp.area),mb=fold(inp.membro);
+  const lim=Math.min(Math.max(Number(inp.limite)||12,1),25);
+  let tot=0;const res=[];
+  for(const o of idx){
+   if(de&&o.d<de)continue; if(ate&&o.d>ate)continue;
+   if(vei&&!o.v.includes(vei))continue; if(ar&&!o.a.includes(ar))continue; if(mb&&!o.m.includes(mb))continue;
+   let sc=termos.length?0:1;
+   for(const w of termos){if(o.t.includes(w))sc+=4;if(o.r.includes(w))sc+=2;if(o.x.includes(w))sc+=1;}
+   if(termos.length&&sc<Math.max(2,termos.length))continue;
+   tot++;res.push([sc,o]);
+  }
+  res.sort((a,b)=>b[0]-a[0]||(b[1].d>a[1].d?1:-1));
+  return {total_encontrado:tot,itens:res.slice(0,lim).map(([sc,o])=>{const c=C[o.i];
+   return {id:o.i,data:c.data,veiculo:c.veiculo,titulo:c.titulo,area:c.area||'',membros:c.membros||[],resumo:(c.resumo||'').slice(0,240)};})};
+ }
+ function ler(inp){const c=C[Number(inp.id)];if(!c)throw new Error('id inexistente');
+  return {id:Number(inp.id),data:c.data,veiculo:c.veiculo,titulo:c.titulo,area:c.area||'',membros:c.membros||[],texto:(c.texto||c.resumo||'').slice(0,3500)};}
+ function contar(inp){const por=String(inp.por||'veiculo');
+  const base=inp.termos||inp.de||inp.ate||inp.veiculo||inp.area||inp.membro?buscarTodos(inp):C.map((c,i)=>i);
+  const k={};for(const i of base){const c=C[i];const vs=por==='ano'?[(c.data||'').slice(0,4)]:por==='area'?[c.area||'—']:por==='membro'?(c.membros||[]):[c.veiculo||'—'];vs.forEach(v=>k[v]=(k[v]||0)+1);}
+  return {total:base.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,25)};}
+ function buscarTodos(inp){const r=[]; // mesmo filtro de buscar(), sem limite
+  const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+  const de=String(inp.de||''),ate=String(inp.ate||''),vei=fold(inp.veiculo),ar=fold(inp.area),mb=fold(inp.membro);
+  for(const o of idx){if(de&&o.d<de)continue;if(ate&&o.d>ate)continue;if(vei&&!o.v.includes(vei))continue;if(ar&&!o.a.includes(ar))continue;if(mb&&!o.m.includes(mb))continue;
+   let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=4;if(o.r.includes(w))sc+=2;if(o.x.includes(w))sc+=1;}
+   if(termos.length&&sc<Math.max(2,termos.length))continue;r.push(o.i);}
+  return r;}
+ const fontes=[...new Set(C.map(c=>c.veiculo))].join(', ');
+ const anos=C.map(c=>(c.data||'').slice(0,4)).filter(Boolean).sort();
+ const REGRAS='Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
+  +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP, de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
+  +'Use as ferramentas buscar_materias (busca por palavras e filtros), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
+  +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
+  +'Responda em português do Brasil, de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no clipping. '
+  +'Cite cada matéria usada escrevendo [#id] logo após a informação (ex.: [#123]); não invente ids nem links. Não use tabelas.';
+ const TOOLS=[
+  {name:'buscar_materias',description:'Busca matérias do clipping por palavras (no título, resumo e texto) e filtros opcionais. Devolve total_encontrado e até 25 itens {id,data,veiculo,titulo,area,membros,resumo}, os mais relevantes primeiro.',
+   inputSchema:{type:'object',properties:{termos:{type:'string',description:'palavras-chave'},de:{type:'string',description:'data inicial AAAA-MM-DD'},ate:{type:'string',description:'data final AAAA-MM-DD'},veiculo:{type:'string'},area:{type:'string',description:'área CNMP, ex.: Saúde, Criminal, Meio Ambiente'},membro:{type:'string',description:'nome de promotor ou procurador citado'},limite:{type:'number'}}},
+   execute:(inp)=>{st('Buscando: '+[inp.termos,inp.veiculo,inp.area,inp.membro,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
+  {name:'ler_materia',description:'Devolve o texto integral (até 3.500 caracteres) de uma matéria pelo id.',
+   inputSchema:{type:'object',properties:{id:{type:'number'}},required:['id']},
+   execute:(inp)=>{st('Lendo a matéria #'+inp.id+'…');return ler(inp);}},
+  {name:'contar_materias',description:'Conta matérias, com os mesmos filtros de buscar_materias, agrupando por "veiculo", "ano", "area" ou "membro".',
+   inputSchema:{type:'object',properties:{por:{type:'string',enum:['veiculo','ano','area','membro']},termos:{type:'string'},de:{type:'string'},ate:{type:'string'},veiculo:{type:'string'},area:{type:'string'},membro:{type:'string'}},required:['por']},
+   execute:(inp)=>{st('Contando por '+(inp.por||'veículo')+'…');return contar(inp);}}
+ ];
+ function st(t){$('clipIaSt').textContent=t;}
+ function render(text){
+  const out=$('clipIaOut');out.hidden=false;
+  let h=esc(text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\[#(\d+)\]/g,(m,id)=>{const c=C[Number(id)];if(!c)return '';
+   const lab=esc((c.veiculo||'')+', '+(c.data||'').split('-').reverse().join('/'));
+   return /^https:\/\//.test(c.url||'')?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener" title="'+esc(c.titulo)+'">['+lab+']</a>':'['+lab+']';});
+  out.innerHTML=h.split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+ }
+ const MSG={not_granted:'Você não autorizou esta página a usar o Claude.',sampling_disabled:'O Claude não está disponível para esta conta.',
+  rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo daqui a pouco.',session_expired:'Sua sessão expirou: entre de novo no claude.ai.',
+  refused:'O Claude não respondeu a essa pergunta. Tente reformular.',empty_completion:'Sem resposta. Tente perguntar de outro jeito.',
+  prompt_too_large:'A pesquisa ficou grande demais. Faça uma pergunta mais específica.'};
+ let ctl=null,sample=null,podeTools=false;
+ async function perguntar(){
+  const q=$('clipIaQ').value.trim();if(!q||!sample)return;
+  ctl=new AbortController();$('clipIaGo').disabled=true;$('clipIaStop').hidden=false;st('Pensando…');$('clipIaOut').hidden=true;
+  let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
+  if(podeTools){input=REGRAS+'\n\nPergunta: '+q;opts.tools=TOOLS;}
+  else{const r=buscar({termos:q,limite:25});input=REGRAS.replace(/Use as ferramentas.*?membro\)\. /,'')+'\n\nMatérias encontradas para a pergunta (JSON):\n'+JSON.stringify(r)+'\n\nPergunta: '+q;opts.cache=false;}
+  try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
+  catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('clipIaOut').hidden=true;
+   if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('clipIaBtn').hidden=true;$('clipIa').hidden=true;}}
+  finally{$('clipIaGo').disabled=false;$('clipIaStop').hidden=true;ctl=null;}
+ }
+ const SUG=['Quais membros do MP-AP mais apareceram na imprensa em 2025?','O que foi publicado sobre operações do GAECO?','Resuma a cobertura sobre saúde pública no último ano','Quais veículos mais noticiaram o MP-AP em 2026?'];
+ $('clipIaSug').innerHTML=SUG.map((t,i)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>').join('');
+ $('clipIaSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('clipIaQ').value=SUG[Number(b.dataset.i)];$('clipIaQ').focus();});
+ $('clipIaBtn').addEventListener('click',()=>{const p=$('clipIa');p.hidden=!p.hidden;$('clipIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('clipIaQ').focus();});
+ $('clipIaGo').addEventListener('click',perguntar);
+ $('clipIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ $('clipIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
+ if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
+  try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
+  $('clipIaBtn').hidden=false;}).catch(()=>{});}
+})();
+</script>
 </body></html>
