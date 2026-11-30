@@ -7,7 +7,7 @@ Pode ser rodado de novo: pula os vídeos que já estão no clipping.
     python3 scripts/tv_historico.py            # incorpora
     python3 scripts/tv_historico.py --listar   # só mostra o que entraria
 """
-import json, subprocess, sys
+import json, os, subprocess, sys, time
 import atualizar as A
 
 YT = ["yt-dlp", "--extractor-args", "youtube:lang=pt"]   # sem isso alguns títulos vêm traduzidos
@@ -43,42 +43,73 @@ def detalhes(vid, tentativas=4):
     return json.loads(out) if out.strip() else None
 
 
+PROG = os.path.join(A.ROOT, "entrada", "tv_historico_progresso.json")
+LISTAS = os.path.join(A.ROOT, "entrada", "tv_listas")
+
+
+def carregar_prog():
+    return json.load(open(PROG, encoding="utf-8")) if os.path.exists(PROG) else {"tentados": {}, "achados": []}
+
+
+def salvar_prog(pr):
+    json.dump(pr, open(PROG, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+
+
+def lista_cache(cid):
+    """Lista do canal guardada em disco (a do TV Equinócio leva minutos para baixar)."""
+    os.makedirs(LISTAS, exist_ok=True)
+    f = os.path.join(LISTAS, cid + ".json")
+    if os.path.exists(f):
+        return json.load(open(f, encoding="utf-8"))
+    es = [{"id": e["id"], "title": e.get("title") or ""} for e in listar_canal(cid)]
+    json.dump(es, open(f, "w", encoding="utf-8"), ensure_ascii=False)
+    return es
+
+
 def main():
-    D = A.carregar(); clip, news = D["__CLIPPING"], D["__NEWS"]
+    """Salva o progresso a cada vídeo (entrada/tv_historico_progresso.json) e retoma de onde parou;
+    no fim incorpora os achados ao clipping. --listar só mostra; --refazer-listas baixa as listas de novo."""
+    import shutil
+    if "--refazer-listas" in sys.argv and os.path.isdir(LISTAS): shutil.rmtree(LISTAS)
+    D = A.carregar(); clip = D["__CLIPPING"]
     vistos = {c["url"] for c in clip}
     membros = sorted({m for c in clip for m in c.get("membros", [])}, key=len, reverse=True)
     nomes = [A.norm(x).lower() for x in membros if len(x.split()) >= 2]
     nomes_rx = A.re.compile(r"(?<![a-z])(" + "|".join(A.re.escape(x) for x in nomes) + r")(?![a-z])") if nomes else None
-    novos = []
+    pr = carregar_prog()
     for veiculo, cid in A.CANAIS_TV:
-        es = listar_canal(cid); cand = []
-        for e in es:
-            url = f"https://www.youtube.com/watch?v={e['id']}"
-            if url in vistos: continue
-            if A.termo_tv(e.get("title") or "", nomes_rx): cand.append(e)
-        n = 0
+        es = lista_cache(cid)
+        cand = [e for e in es if f"https://www.youtube.com/watch?v={e['id']}" not in vistos
+                and A.termo_tv(e.get("title") or "", nomes_rx)]
+        print(f"{veiculo}: {len(es)} vídeos, {len(cand)} candidatos pelo título", flush=True)
         for e in cand:
-            d = detalhes(e["id"]); __import__("time").sleep(3)
-            if not d: print(f"  sem acesso: {e['id']} {e.get('title','')[:70]}"); continue
+            if e["id"] in pr["tentados"]: continue
+            d = detalhes(e["id"]); time.sleep(3)
+            if not d:
+                print(f"  sem acesso: {e['title'][:80]}", flush=True); continue   # não marca: tenta de novo na próxima
             titulo, desc = (d.get("title") or e.get("title") or "").strip(), (d.get("description") or "").strip()
-            termo = A.termo_tv(titulo + " " + desc, nomes_rx)
-            ud = d.get("upload_date") or ""
-            if not termo or len(ud) != 8: print(f"  descartado ({'outro lugar/MPF/MPT' if len(ud)==8 else 'sem data'}): {titulo[:80]}"); continue
-            novos.append({"url": f"https://www.youtube.com/watch?v={e['id']}", "titulo": titulo,
-                          "resumo": (desc or titulo)[:280], "texto": desc or titulo,
-                          "data": f"{ud[:4]}-{ud[4:6]}-{ud[6:]}", "veiculo": veiculo, "secao": [],
-                          "tipo": "Vídeo (YouTube)", "thumb": f"https://i.ytimg.com/vi/{e['id']}/mqdefault.jpg",
-                          "termo": termo})
-            n += 1
-            print(f"  {novos[-1]['data']} · {veiculo} · {termo} · {titulo[:90]}")
-        print(f"{veiculo}: {len(es)} vídeos no canal, {len(cand)} candidatos pelo título, +{n}")
+            termo = A.termo_tv(titulo + " " + desc, nomes_rx); ud = d.get("upload_date") or ""
+            if termo and len(ud) == 8:
+                pr["achados"].append({"url": f"https://www.youtube.com/watch?v={e['id']}", "titulo": titulo,
+                    "resumo": (desc or titulo)[:280], "texto": desc or titulo, "data": f"{ud[:4]}-{ud[4:6]}-{ud[6:]}",
+                    "veiculo": veiculo, "secao": [], "tipo": "Vídeo (YouTube)",
+                    "thumb": f"https://i.ytimg.com/vi/{e['id']}/mqdefault.jpg", "termo": termo})
+                print(f"  + {pr['achados'][-1]['data']} · {veiculo} · {termo} · {titulo[:80]}", flush=True)
+                pr["tentados"][e["id"]] = "ok"
+            else:
+                print(f"  descartado: {titulo[:80]}", flush=True); pr["tentados"][e["id"]] = "descartado"
+            salvar_prog(pr)
+    novos = [x for x in pr["achados"] if x["url"] not in vistos]
+    print(f"achados: {len(pr['achados'])} · novos para o clipping: {len(novos)}", flush=True)
     if "--listar" in sys.argv or not novos:
         return
-    A.enriquecer_clipping(novos, membros, news)
+    D = A.carregar(); clip = D["__CLIPPING"]          # relê: o clipping pode ter mudado (tom, coleta)
+    vistos = {c["url"] for c in clip}; novos = [x for x in novos if x["url"] not in vistos]
+    A.enriquecer_clipping(novos, membros, D["__NEWS"])
     clip = sorted(clip + novos, key=lambda x: x.get("data", ""), reverse=True)
     A.atualizar_index("clipping", A.gravar("__CLIPPING", "clipping", clip))
     A.gravar_meta()
-    print(f"clipping: +{len(novos)} → {len(clip)}")
+    print(f"clipping: +{len(novos)} → {len(clip)}", flush=True)
 
 
 if __name__ == "__main__":
