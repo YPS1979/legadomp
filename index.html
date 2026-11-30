@@ -672,7 +672,7 @@ body.dark .thumb{background:#1a2836}
  <div class="sec"><h2 class="s">Repositório Canal Youtube</h2><div class="kpis" id="kpis"></div></div>
  <div class="sec"><h2 class="s" id="tituloNews">Notícias do portal do MP-AP</h2><div class="kpis" id="kpisNews"></div></div>
  <div class="sec"><h2 class="s">Repositório Clipping</h2><div class="kpis" id="kpisClip"></div></div>
- <div class="sec"><h2 class="s">Linha do Tempo</h2><div class="kpis" id="kpisLinha"></div><div id="linhaUlt" style="margin-top:10px"></div></div>
+ <div class="sec"><h2 class="s">Linha do Tempo</h2><div class="kpis" id="kpisLinha"></div></div>
 </div>
 
 
@@ -1093,8 +1093,6 @@ function renderLinhaCard(){
   ['Categorias',(L.por_tipo||[]).length]
  ];
  el('kpisLinha').innerHTML=kp.map(k=>`<div class="kpi"><div class="n${k[2]?' sm':''}">${k[1]}</div><div class="l">${k[0]}</div></div>`).join('');
- el('linhaUlt').innerHTML=`<button class="btn btn-glass btn-mini" id="abrirLinha">Abrir a Linha do Tempo →</button>`;
- el('abrirLinha').onclick=()=>{const t=document.querySelector('.tab[data-t="linha"]');if(t){t.click();window.scrollTo(0,0);}};
 }
 function renderAtualizacao(){
  if(!el('kpisAtual'))return;
