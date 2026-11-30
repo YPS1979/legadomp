@@ -2269,7 +2269,8 @@ semSearch();
   return r;}
  const fontes=[...new Set(C.map(c=>c.veiculo))].join(', ');
  const anos=C.map(c=>(c.data||'').slice(0,4)).filter(Boolean).sort();
- const REGRAS='Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
+ const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta, as matérias ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
+ const REGRAS=IDIOMA+' Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
   +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP, de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
   +'Use as ferramentas buscar_materias (busca por palavras e filtros), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
   +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
@@ -2304,8 +2305,9 @@ semSearch();
   const q=$('clipIaQ').value.trim();if(!q||!sample)return;
   ctl=new AbortController();$('clipIaGo').disabled=true;$('clipIaStop').hidden=false;st('Pensando…');$('clipIaOut').hidden=true;
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
-  if(podeTools){input=REGRAS+'\n\nPergunta: '+q;opts.tools=TOOLS;}
-  else{const r=buscar({termos:q,limite:25});input=REGRAS.replace(/Use as ferramentas.*?membro\)\. /,'')+'\n\nMatérias encontradas para a pergunta (JSON):\n'+JSON.stringify(r)+'\n\nPergunta: '+q;opts.cache=false;}
+  const FIM='\n\nLembrete: responda somente em português do Brasil.';
+  if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
+  else{const r=buscar({termos:q,limite:25});input=REGRAS.replace(/Use as ferramentas.*?membro\)\. /,'')+'\n\nMatérias encontradas para a pergunta (JSON):\n'+JSON.stringify(r)+'\n\nPergunta: '+q+FIM;opts.cache=false;}
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('clipIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
