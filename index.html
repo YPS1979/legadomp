@@ -782,7 +782,6 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
    <h2 id="buscaTitulo">Buscar <span>no acervo</span></h2>
    <p>Vídeos do canal com transcrição e notícias do portal do MP-AP, num só lugar</p>
    <div class="num" id="buscaHeroNums"></div>
-   <p class="fontes" id="buscasub"></p>
   </div>
  </section>
  <div class="sec"><div class="wrap" id="bwrap2">
@@ -839,6 +838,13 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
    <div class="num" id="lnHeroNums"></div>
   </div>
  </section>
+ <div id="lnFiltros" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
+  <select id="lnFm" title="Categoria" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff"></select>
+  <select id="lnFmb" title="Membro citado" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;max-width:260px"></select>
+  <select id="lnFun" title="Unidade citada" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;max-width:280px"></select>
+  <button class="btn btn-glass" id="lnFLimpar" type="button">Limpar</button>
+  <span class="tag" id="lnFInfo" role="status" aria-live="polite"></span>
+ </div>
  <div id="lnIaBar" style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;z-index:60"><button class="btn btn-ia" id="lnIaBtn" type="button" aria-expanded="false" aria-controls="lnIa">✦ Perguntar ao Claude</button>
   <details class="expmenu" id="lnExp"><summary><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Exportar <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">
    <button class="expitem" type="button" role="menuitem" data-fmt="txt">Marcos <span>.txt</span></button>
@@ -857,7 +863,7 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
   <div class="clipia-sug" id="lnIaSug"></div>
   <div id="lnIaOut" class="clipia-out" hidden></div>
  </section>
-<iframe id="linhaf" title="Linha do Tempo do MP-AP" style="display:block;width:100%;height:calc(100vh - 40px);border:0;border-radius:18px;background:#f4f7fa" loading="lazy"></iframe></div>
+<iframe id="linhaf" onload="window.lnSync&&lnSync()" title="Linha do Tempo do MP-AP" style="display:block;width:100%;height:calc(100vh - 40px);border:0;border-radius:18px;background:#f4f7fa" loading="lazy"></iframe></div>
 <div class="panel" id="p-analytics">
  <section class="chero" aria-labelledby="anTitulo">
   <div class="in">
@@ -918,12 +924,11 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
     <h2 id="clipTitulo">Clipping <span>do MP-AP</span></h2>
     <p>O que a imprensa publicou sobre o Ministério Público do Amapá</p>
     <div class="num" id="clipHeroNums"></div>
-    <p class="fontes" id="clipsub"></p>
    </div>
   </section>
   <div class="sec">
    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-    <select id="clipFmt" class="selpill" title="Formato" style="max-width:none"><option value="">Formato: notícias e vídeos</option><option value="noticia">Só notícias</option><option value="video">Só vídeos</option></select>
+    <select id="clipFmt" class="selpill" title="Formato" style="max-width:none"><option value="">Formato: todos</option><option value="noticia">Só notícias</option><option value="video">Só vídeos</option></select>
     <input id="clipq" type="search" placeholder="Filtrar por palavra…" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;color:#1d2733;color-scheme:light">
     <select id="clipfonte" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></select>
     <select id="cliparea" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:220px"></select>
@@ -997,6 +1002,14 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
      <h3>Clipping da imprensa</h3>
      <p>O que a imprensa publicou citando o MP-AP: os portais <b>G1</b> (inclusive os vídeos da Rede Amazônica), <b>Diário do Amapá</b>, <b>SelesNafes.com</b>, <b>A Gazeta do Amapá</b>, <b>Blog de Rocha</b>, <b>Portal Amazônia</b> e <b>Correio Amapaense</b>; as reportagens em vídeo dos canais de TV <b>NC TV Band Amapá</b>, <b>TV Equinócio</b> e <b>TV Diário Macapá</b> no YouTube; e, no plano nacional, a <b>Agência Brasil</b>, o <b>Conjur</b> e o portal do <b>CNMP</b>, com o texto da matéria e link para a fonte, além de matérias de 1997 a 2008 localizadas nos jornais digitalizados da <b>Hemeroteca Digital da Biblioteca Nacional</b>, com resumo e link para a página.</p>
     </div>
+   </div>
+
+   <div class="man-sec">
+    <h3>Fontes e termos de pesquisa</h3>
+    <ul>
+     <li><b>Buscar</b> — <span id="buscasub"></span>.</li>
+     <li><b>Clipping</b> — <span id="clipsub"></span>.</li>
+    </ul>
    </div>
 
    <div class="man-sec">
@@ -1284,7 +1297,7 @@ function renderReports(){
  renderAtualizacao();
  renderAnalyticsHero();
  renderLinhaCard();
- if(el('buscasub'))el('buscasub').textContent='Fontes: canal @CanalMPAP no YouTube e portal do MP-AP (mpap.mp.br e o antigo mp.ap.gov.br)';
+ if(el('buscasub'))el('buscasub').textContent='canal @CanalMPAP no YouTube e portal do MP-AP (mpap.mp.br e o antigo mp.ap.gov.br)';
  if(el('buscaHeroNums')){const an=[...DATA,...NEWS].map(d=>(d.data||'').slice(-4)).filter(x=>/^\d{4}$/.test(x)).sort();
   el('buscaHeroNums').innerHTML=[[fmtN(DATA.length+NEWS.length),'itens pesquisáveis'],[fmtN(DATA.length),'vídeos'],[fmtN(NEWS.length),'notícias'],[an.length?an[0]+'–'+an[an.length-1]:'—','período']]
    .map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('');}
@@ -2101,6 +2114,11 @@ window.open=function(url,...r){
   document.body.appendChild(a);a.click();a.remove();return null;}
  return _abrirJanela(url,...r);
 };
+// fontes do clipping na Documentação
+(function(){if(!el('clipsub')||typeof CLIPPING==='undefined')return;const fnt={};CLIPPING.forEach(c=>{const f=c.veiculo||'G1';fnt[f]=(fnt[f]||0)+1;});const lista=Object.entries(fnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ if(el('clipsub'))el('clipsub').textContent='fontes: '+(lista.length>1?lista.slice(0,-1).join(', ')+' e '+lista[lista.length-1]:lista[0]||'—')
+   +' · termos: "Ministério Público do Amapá", "Ministério Público do Estado do Amapá", "MP-AP", "MPAP", "MP do AP" e "MP do Amapá"; nos canais de TV do Amapá no YouTube também GAECO, MPE, promotor(a) de justiça, promotoria, Procuradoria-Geral de Justiça e nomes dos membros';
+})();
 // tabs
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.addEventListener('click',()=>{
  const tk=t.dataset.t;
@@ -2277,8 +2295,6 @@ function renderClipping(){
   el('clipfonte').innerHTML='<option value="">Todas as fontes</option>'+fontes.map(f=>`<option>${esc(f)}</option>`).join('');
   const fnt={};CLIPPING.forEach(c=>{const f=c.veiculo||'G1';fnt[f]=(fnt[f]||0)+1;});
   const lista=Object.entries(fnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  if(el('clipsub'))el('clipsub').textContent='Fontes: '+(lista.length>1?lista.slice(0,-1).join(', ')+' e '+lista[lista.length-1]:lista[0]||'—')
-   +' · termos: "Ministério Público do Amapá", "Ministério Público do Estado do Amapá", "MP-AP", "MPAP", "MP do AP" e "MP do Amapá"; nos canais de TV do Amapá no YouTube também GAECO, MPE, promotor(a) de justiça, promotoria, Procuradoria-Geral de Justiça e nomes dos membros';
   if(el('clipHeroNums')){const an=CLIPPING.map(c=>(c.data||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)).sort();
    const nvid=CLIPPING.filter(c=>fmtClip(c)==='video').length;
    el('clipHeroNums').innerHTML=[[fmtN(CLIPPING.length),'matérias'],[fmtN(CLIPPING.length-nvid),'notícias'],[fmtN(nvid),'vídeos'],[lista.length,'fontes'],[an.length?an[0]+'–'+an[an.length-1]:'—','período']]
@@ -2719,6 +2735,32 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.expmenu
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.expmenu[open]').forEach(d=>d.removeAttribute('open'));});
 </script>
 <script>
+// ---- Linha do Tempo: filtros no painel (comandam a linha do tempo, o Perguntar ao Claude e o Exportar) ----
+(function(){
+ const $=id=>document.getElementById(id);
+ const L=(window.__LINHA&&window.__LINHA.marcos)||[];
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const conta=f=>{const k={};L.forEach(m=>f(m).forEach(v=>{if(v)k[v]=(k[v]||0)+1;}));return k;};
+ const ct=conta(m=>[m.tipo]),cm=conta(m=>m.membros||[]),cu=conta(m=>m.unidades||[]);
+ const opt=(v,n)=>'<option value="'+esc(v)+'">'+esc(v)+' ('+n+')</option>';
+ $('lnFm').innerHTML='<option value="">Categoria: todas ('+L.length+')</option>'+Object.entries(ct).sort((a,b)=>b[1]-a[1]).map(([v,n])=>opt(v,n)).join('');
+ $('lnFmb').innerHTML='<option value="">Membro: todos</option>'+Object.keys(cm).sort((a,b)=>a.localeCompare(b,'pt')).map(v=>opt(v,cm[v])).join('');
+ const U=(typeof UNIDADES!=='undefined'?UNIDADES:[]),grp={},vistos=new Set();
+ U.forEach(u=>{if(cu[u.n]&&!vistos.has(u.n)){(grp[u.g]=grp[u.g]||[]).push(u.n);vistos.add(u.n);}});
+ const resto=Object.keys(cu).filter(v=>!vistos.has(v)).sort();if(resto.length)grp['Outras']=resto;
+ $('lnFun').innerHTML='<option value="">Unidade: todas</option>'+Object.entries(grp).map(([g,a])=>'<optgroup label="'+esc(g)+'">'+a.map(v=>opt(v,cu[v])).join('')+'</optgroup>').join('');
+ window.lnFiltro=()=>({tipo:$('lnFm').value,membro:$('lnFmb').value,unidade:$('lnFun').value});
+ window.lnFiltrados=()=>{const f=lnFiltro();return L.filter(m=>(!f.tipo||m.tipo===f.tipo)&&(!f.membro||(m.membros||[]).includes(f.membro))&&(!f.unidade||(m.unidades||[]).includes(f.unidade)));};
+ window.lnSync=()=>{const f=lnFiltro(),n=lnFiltrados().length,algum=!!(f.tipo||f.membro||f.unidade);
+  ['lnFm','lnFmb','lnFun'].forEach(i=>$(i).classList.toggle('has',!!$(i).value));
+  $('lnFInfo').textContent=algum?n+' de '+L.length+' marcos':L.length+' marcos';
+  const fr=$('linhaf');if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage({lnFiltro:f},'*');}catch(_){}};
+ ['lnFm','lnFmb','lnFun'].forEach(i=>$(i).addEventListener('change',lnSync));
+ $('lnFLimpar').addEventListener('click',()=>{['lnFm','lnFmb','lnFun'].forEach(i=>$(i).value='');lnSync();});
+ lnSync();
+})();
+</script>
+<script>
 // ---- Linha do Tempo: Perguntar ao Claude sobre os marcos (capacidade "sample") ----
 (function(){
  const $=id=>document.getElementById(id);
@@ -2731,7 +2773,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
  function filtrar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
   const tp=fold(inp.tipo),de=String(inp.de||''),ate=String(inp.ate||''),mb=fold(inp.membro),un=fold(inp.unidade);const out=[];
-  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;const mm=L[o.i];if(mb&&!(mm.membros||[]).some(x=>fold(x).includes(mb)))continue;if(un&&!(mm.unidades||[]).some(x=>fold(x).includes(un)))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
+  const F=window.lnFiltro?lnFiltro():{};
+  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;const mm=L[o.i];if(F.tipo&&mm.tipo!==F.tipo)continue;if(F.membro&&!(mm.membros||[]).includes(F.membro))continue;if(F.unidade&&!(mm.unidades||[]).includes(F.unidade))continue;if(mb&&!(mm.membros||[]).some(x=>fold(x).includes(mb)))continue;if(un&&!(mm.unidades||[]).some(x=>fold(x).includes(un)))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
    let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=3;if(o.r.includes(w))sc+=1;}
    if(termos.length&&sc<Math.max(1,Math.ceil(termos.length/2)))continue;out.push([sc,o]);}
   return out.sort((a,b)=>b[0]-a[0]||(a[1].d<b[1].d?-1:1));}
@@ -2770,8 +2813,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   ctl=new AbortController();$('lnIaGo').disabled=true;$('lnIaStop').hidden=false;st('Pensando…');$('lnIaOut').hidden=true;
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
-  if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
-  else{input=REGRAS.replace(/Use as ferramentas.*?preciso\. /,'')+'\n\nMarcos encontrados (JSON):\n'+JSON.stringify(buscar({termos:q,limite:40}))+'\n\nPergunta: '+q+FIM;opts.cache=false;}
+  const Fv=window.lnFiltro?Object.values(lnFiltro()).filter(Boolean).join(' · '):'';const FILTRO=Fv?'\n\nFiltro ativo no painel ('+Fv+'): as ferramentas só devolvem os marcos desse filtro; responda dentro dele e diga isso.':'';
+  if(podeTools){input=REGRAS+FILTRO+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
+  else{input=REGRAS.replace(/Use as ferramentas.*?preciso\. /,'')+FILTRO+'\n\nMarcos encontrados (JSON):\n'+JSON.stringify(buscar({termos:q,limite:40}))+'\n\nPergunta: '+q+FIM;opts.cache=false;}
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('lnIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
@@ -2796,7 +2840,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const L=(window.__LINHA&&window.__LINHA.marcos)||[];
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dBR=d=>d.length===10?d.split('-').reverse().join('/'):d;
- function valIf(id){try{const f=document.getElementById('linhaf');const e=f&&f.contentDocument&&f.contentDocument.getElementById(id);return e?e.value:'';}catch(_){return '';}}
+ function valIf(id){const m={'f-m':'lnFm','f-mb':'lnFmb','f-un':'lnFun'}[id];const e=document.getElementById(m);return e?e.value:'';}
  function filtroAtual(){return [valIf('f-m'),valIf('f-mb'),valIf('f-un')].filter(Boolean).join(' · ');}
  function marcos(){const t=valIf('f-m'),mb=valIf('f-mb'),un=valIf('f-un');return L.filter(m=>(!t||m.tipo===t)&&(!mb||(m.membros||[]).includes(mb))&&(!un||(m.unidades||[]).includes(un))).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
  const hoje=()=>new Date().toLocaleDateString('pt-BR');
