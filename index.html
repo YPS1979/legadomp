@@ -776,6 +776,7 @@ body.dark .clipia-out a{color:#7db8e8}
   <div class="clipia-acts">
    <button class="btn" id="buscaIaGo" type="button">Perguntar</button>
    <button class="btn ghost" id="buscaIaStop" type="button" hidden>Parar</button>
+   <button class="btn ghost" id="buscaIaClear" type="button">Limpar</button>
    <span class="tag" id="buscaIaSt" role="status" aria-live="polite"></span>
   </div>
   <div class="clipia-sug" id="buscaIaSug"></div>
@@ -815,6 +816,7 @@ body.dark .clipia-out a{color:#7db8e8}
   <div class="clipia-acts">
    <button class="btn" id="anIaGo" type="button">Perguntar</button>
    <button class="btn ghost" id="anIaStop" type="button" hidden>Parar</button>
+   <button class="btn ghost" id="anIaClear" type="button">Limpar</button>
    <span class="tag" id="anIaSt" role="status" aria-live="polite"></span>
   </div>
   <div class="clipia-sug" id="anIaSug"></div>
@@ -886,6 +888,7 @@ body.dark .clipia-out a{color:#7db8e8}
     <div class="clipia-acts">
      <button class="btn" id="clipIaGo" type="button">Perguntar</button>
      <button class="btn ghost" id="clipIaStop" type="button" hidden>Parar</button>
+   <button class="btn ghost" id="clipIaClear" type="button">Limpar</button>
      <span class="tag" id="clipIaSt" role="status" aria-live="polite"></span>
     </div>
     <div class="clipia-sug" id="clipIaSug"></div>
@@ -2344,6 +2347,9 @@ semSearch();
  $('clipIaBtn').addEventListener('click',()=>{const p=$('clipIa');p.hidden=!p.hidden;$('clipIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('clipIaQ').focus();});
  $('clipIaGo').addEventListener('click',perguntar);
  $('clipIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ function limparChat(){if(ctl)ctl.abort();$('clipIaQ').value='';const o=$('clipIaOut');o.innerHTML='';o.hidden=true;st('');}
+ $('clipIaClear').addEventListener('click',()=>{limparChat();$('clipIaQ').focus();});
+ const bL=$('clipLimpar');if(bL)bL.addEventListener('click',limparChat);
  $('clipIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
@@ -2434,6 +2440,9 @@ semSearch();
  $('buscaIaBtn').addEventListener('click',()=>{const p=$('buscaIa');p.hidden=!p.hidden;$('buscaIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){if(!$('buscaIaQ').value&&$('sq').value)$('buscaIaQ').value=$('sq').value;$('buscaIaQ').focus();}});
  $('buscaIaGo').addEventListener('click',perguntar);
  $('buscaIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ function limparChat(){if(ctl)ctl.abort();$('buscaIaQ').value='';const o=$('buscaIaOut');o.innerHTML='';o.hidden=true;st('');}
+ $('buscaIaClear').addEventListener('click',()=>{limparChat();$('buscaIaQ').focus();});
+ const bL=$('slbtn');if(bL)bL.addEventListener('click',limparChat);
  $('buscaIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
@@ -2522,6 +2531,9 @@ semSearch();
  $('anIaBtn').addEventListener('click',()=>{const p=$('anIa');p.hidden=!p.hidden;$('anIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('anIaQ').focus();});
  $('anIaGo').addEventListener('click',perguntar);
  $('anIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ function limparChat(){if(ctl)ctl.abort();$('anIaQ').value='';const o=$('anIaOut');o.innerHTML='';o.hidden=true;st('');}
+ $('anIaClear').addEventListener('click',()=>{limparChat();$('anIaQ').focus();});
+ 
  $('anIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
