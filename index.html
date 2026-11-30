@@ -143,7 +143,7 @@ body.dark .btn-glass.btn-gray:hover{background:linear-gradient(140deg,rgba(170,1
 .btn-glass.btn-mini::after{border-radius:9px 9px 40% 40%/9px 9px 100% 100%}
 /* sidebar */
 .side{position:sticky;top:0;height:100vh;width:210px;flex:none;padding:15px 13px;
- background:linear-gradient(165deg,rgba(18,78,124,.78),rgba(8,45,76,.88));
+ background:linear-gradient(175deg,#007030 0%,#0070b0 62%,#004f7c 100%);
  -webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);
  border-right:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:5px;
  box-shadow:inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.06),6px 0 30px rgba(3,20,36,.22);
@@ -533,7 +533,7 @@ body.dark::before{background-color:#0c141d;background-image:
  radial-gradient(540px 400px at 94% 16%,rgba(46,160,110,.16),transparent 70%),
  radial-gradient(500px 380px at 16% 84%,rgba(190,150,50,.12),transparent 70%),
  radial-gradient(580px 440px at 84% 94%,rgba(64,130,190,.16),transparent 70%)}
-body.dark .side{background:linear-gradient(165deg,rgba(10,38,62,.94),rgba(5,22,38,.97));border-right-color:rgba(255,255,255,.1)}
+body.dark .side{background:linear-gradient(175deg,#004d22 0%,#00507e 62%,#003657 100%);border-right-color:rgba(255,255,255,.1)}
 body.dark .tab.active{background:rgba(255,255,255,.18);color:#fff}
 body.dark .sec,body.dark .fpanel{background:linear-gradient(135deg,rgba(26,40,56,.72),rgba(16,26,38,.5));
  border-color:rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -642,7 +642,8 @@ body.dark .thumb{background:#1a2836}
 .chero .kick{display:inline-block;background:#f0c000;color:#1d2733;font-weight:700;font-size:11px;letter-spacing:.08em;
  text-transform:uppercase;padding:4px 10px;border-radius:3px}
 .chero h2{font-size:clamp(26px,4vw,42px);line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em;color:#fff}
-.chero h2 span{color:#f0c000}
+.chero h2 span,.chero h1 span{color:#f0c000}
+.chero h1{font-size:clamp(26px,4vw,42px);line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em;color:#fff}
 .chero p{max-width:640px;font-size:15px;opacity:.95;margin:0}
 .chero .num{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
 .chero .num div{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
@@ -678,13 +679,14 @@ body.dark .thumb{background:#1a2836}
 </aside>
 <main class="main">
 <div class="panel on" id="p-relatorios">
- <div class="hero">
-  <div class="hero-in">
-   <h1 class="hero-t">Legado MP-AP</h1>
-   <p class="hero-s">Tudo o que o Ministério Público do Amapá comunicou publicamente e o que a imprensa publicou</p>
-   <div class="hero-nums" id="heroNums"></div>
+ <section class="chero" aria-labelledby="inicioTitulo">
+  <div class="in">
+   <span class="kick">Acervo de comunicação</span>
+   <h1 id="inicioTitulo">Legado <span>MP-AP</span></h1>
+   <p>Tudo o que o Ministério Público do Amapá comunicou publicamente e o que a imprensa publicou</p>
+   <div class="num" id="heroNums"></div>
   </div>
- </div>
+ </section>
 
  <div class="sec"><h2 class="s">Atualização dos dados</h2><div class="kpis" id="kpisAtual"></div></div>
  <div class="sec"><h2 class="s">Repositório Canal Youtube</h2><div class="kpis" id="kpis"></div></div>
@@ -738,6 +740,14 @@ body.dark .thumb{background:#1a2836}
 
 <div class="panel" id="p-linha"><iframe id="linhaf" title="Linha do Tempo do MP-AP" style="display:block;width:100%;height:calc(100vh - 40px);border:0;border-radius:18px;background:#f4f7fa" loading="lazy"></iframe></div>
 <div class="panel" id="p-analytics">
+ <section class="chero" aria-labelledby="anTitulo">
+  <div class="in">
+   <span class="kick">Indicadores</span>
+   <h2 id="anTitulo">Analytics <span>do acervo</span></h2>
+   <p>Desempenho do canal, produção editorial do portal e presença do MP-AP na imprensa</p>
+   <div class="num" id="anHeroNums"></div>
+  </div>
+ </section>
  <div class="grupo gyt">
   <div class="ghead"><span class="gico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M10.2 9.3l4.8 2.7-4.8 2.7z" fill="currentColor" stroke="none"/></svg></span>
    <div><h2 class="gtit">Canal Youtube</h2><div class="gsub">Desempenho</div></div></div>
@@ -805,15 +815,16 @@ body.dark .thumb{background:#1a2836}
 </div>
 
 <div class="panel" id="p-config">
+ <section class="chero" aria-labelledby="docTitulo">
+  <div class="in">
+   <span class="kick">Guia rápido</span>
+   <h2 id="docTitulo">Documentação <span>do painel</span></h2>
+   <p>Como usar o Legado MP-AP: um único painel, sem instalação, que reúne e torna pesquisável tudo o que o Ministério Público do Amapá comunicou publicamente e o que a imprensa publicou sobre ele.</p>
+   <div class="num" id="manNums"></div>
+  </div>
+ </section>
  <details class="sec" id="manualBox" open><summary>Manual do usuário</summary>
   <div class="man">
-   <div class="man-hero">
-    <div class="man-kicker">Guia rápido · Assessoria de Comunicação · MP-AP</div>
-    <h2>Como usar o Legado MP-AP</h2>
-    <p>Um único arquivo, sem instalação e sem internet, que reúne e torna pesquisável tudo o que o Ministério Público do Amapá comunicou publicamente — e tudo o que a imprensa publicou sobre ele.</p>
-    <div class="man-nums" id="manNums"></div>
-   </div>
-
    <div class="man-grid">
     <div class="man-card">
      <div class="man-ic">🎬</div>
@@ -1099,6 +1110,7 @@ function renderReports(){
  renderNewsKpis();
  renderClipKpis();
  renderAtualizacao();
+ renderAnalyticsHero();
  renderLinhaCard();
  if(el('buscasub'))el('buscasub').textContent='Fontes: canal @CanalMPAP no YouTube e portal do MP-AP (mpap.mp.br e o antigo mp.ap.gov.br)';
  if(el('buscaHeroNums')){const an=[...DATA,...NEWS].map(d=>(d.data||'').slice(-4)).filter(x=>/^\d{4}$/.test(x)).sort();
@@ -1118,7 +1130,7 @@ function renderManualNums(){
   [fmtN(CLIPPING.length),'clipping'],
   [horas+' h','de conteúdo'],
   [anos+' anos','de memória']
- ].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ ].map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('');
 }
 function renderLinhaCard(){
  const L=window.__LINHA;if(!el('kpisLinha')||!L)return;
@@ -1128,6 +1140,18 @@ function renderLinhaCard(){
   ['Categorias',(L.por_tipo||[]).length]
  ];
  el('kpisLinha').innerHTML=kp.map(k=>`<div class="kpi"><div class="n${k[2]?' sm':''}">${k[1]}</div><div class="l">${k[0]}</div></div>`).join('');
+}
+function renderAnalyticsHero(){
+ if(!el('anHeroNums'))return;
+ const M=METRICS.m||{},C=METRICS.canal||{};
+ const views=DATA.reduce((a,d)=>a+((M[d.id]||{}).v||0),0);
+ const meses=new Set(NEWS.map(n=>(n.data||'').slice(3)).filter(x=>/^\d{2}\/\d{4}$/.test(x)));
+ el('anHeroNums').innerHTML=[
+  [fmtN(views),'visualizações'],
+  [fmtN(C.inscritos||0),'inscritos'],
+  [meses.size?Math.round(NEWS.length/meses.size):0,'notícias por mês'],
+  [fmtN(CLIPPING.length),'matérias na imprensa']
+ ].map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('');
 }
 function renderAtualizacao(){
  if(!el('kpisAtual'))return;
@@ -1176,7 +1200,7 @@ function renderHero(){
   [fmtN(NEWS.length),'notícias'],
   [fmtN(CLIPPING.length),'clipping'],
   [horas+' h','de conteúdo']
- ].map(x=>`<div class="hero-num"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ ].map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('');
 }
 function renderNewsKpis(){
  if(el('tituloNews')){const an=NEWS.map(n=>(n.data||'').slice(-4)).filter(a=>/^\d{4}$/.test(a)).sort();
