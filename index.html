@@ -1932,7 +1932,7 @@ function semSearch(){
  const words=[...new Set(qf.split(' ').filter(w=>w.length>1))];
  // nada digitado e nenhum filtro: não mostra resultados
  const algumFiltro=temPeriodo||progSel||semSrcCur||(el('fmembB')&&el('fmembB').value)||(el('funidB')&&el('funidB').value);
- if(!words.length&&!algumFiltro){st.innerHTML='';out.innerHTML='<div class="sec empty">Digite uma palavra ou escolha um filtro — Vídeos, Notícias, Período, Programa, Membro citado ou Unidade citada — para ver os resultados.</div>';return;}
+ if(!words.length&&!algumFiltro){st.innerHTML='';out.innerHTML='<div class="sec empty">Digite uma palavra ou escolha um filtro para ver os resultados.</div>';return;}
  // só filtros, sem termo: lista tudo o que passa nos filtros (mais recente primeiro)
  if(!words.length){
   const vist=new Set(),itens=[];
@@ -2339,7 +2339,7 @@ window.clipMais=()=>{
  CLIP_N=ate; renderClipMais(its,window.__clipQ||'');
 };
 function marcaFmt(){el('clipFmt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===clipFormato));}
-function renderClipLista(its,q){ el('cliplist').innerHTML=cardsClip(its,q)||(window.__clipAtivo===false?'<div class="sec empty">Digite uma palavra ou escolha um filtro — formato, fonte, ano, área, unidade, membro, período ou favoritos — para ver as matérias.</div>':'<div class="tag">Nenhuma notícia encontrada.</div>'); }
+function renderClipLista(its,q){ el('cliplist').innerHTML=cardsClip(its,q)||(window.__clipAtivo===false?'<div class="sec empty">Digite uma palavra ou escolha um filtro para ver os resultados.</div>':'<div class="tag">Nenhuma notícia encontrada.</div>'); }
 function cardsClip(its,q){
  return its.map(c=>{
   const logo=logoOf(c);
