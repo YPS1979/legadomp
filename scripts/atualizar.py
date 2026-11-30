@@ -270,9 +270,37 @@ def categorize(title):
     if "RTV MP" in u: return ("RTV MP", "Comunicação institucional", title, f"Vídeo institucional da RTV MP: {title}.")
     if "SESSÃO DO CPJ" in u or "COLÉGIO DE PROCURADORES" in u:
         return ("Sessões e Colegiados", "Órgãos colegiados", title, f"Transmissão de sessão de órgão colegiado: {title}.")
-    if "CAPACITAÇÃO" in u or "TREINAMENTO" in u: return ("Capacitações", "Capacitação", title, f"Capacitação institucional: {title}.")
+    if "CAPACITAÇÃO" in u or "TREINAMENTO" in u: return ("Capacitações e lives", "Capacitação", title, f"Capacitação institucional: {title}.")
     if any(k in u for k in ("SEMINARIO", "SEMINÁRIO", "CONGRESSO", "WORKSHOP")): return ("Eventos", "Evento institucional", title, f"Cobertura de evento: {title}.")
     return ("Institucional", "Institucional", title, f"Vídeo institucional: {title}.")
+
+
+# Refinamento dos programas: séries e campanhas que a regra por título deixava em "Institucional"
+# (e reportagens de TV que caíam em "Jornal MP-AP" pela palavra "Jornal").
+REGRAS_PROGRAMA = [
+    ("Na TV", r"[-:] *(jornal nacional|jornal da band|fant[aá]stico|cqc|bom dia brasil|bom dia amaz[oô]nia|amap[aá] tv)\s*$|^cqc "),
+    ("Sessões e Colegiados", r"reuni[aã]o do (csmp|cpj)|\bcpj/mp-ap\b"),
+    ("Aniversário do MP-AP", r"\b(29|30|35) anos\b|dia estadual do (minist[eé]rio p[uú]blico|mp)"),
+    ("Minuto Eleitoral", r"crimes? eleitora|turno das elei|pesquisa eleitoral|ass[eé]dio eleitoral|capta[cç][aã]o il[ií]cita de sufr|propaganda eleitoral|informa[cç][aã]o falsa sobre candidat"),
+    ("Educação Fiscal", r"impostos?\b|tribut|\bicms\b|\biptu\b"),
+    ("Série Histórias da Baixada", r"^\d{2}\s{2,}\S"),
+    ("Justiça Restaurativa", r"restaurativ"),
+    ("Capacitações e lives", r"\blive\b|curso on ?line|palestra|google day"),
+    ("Campanhas", r"covid|coronav|fiqueemcasa|novo ?normal|vacina|voc[eê] pega|previnir|term[oô]metros|retorno ao trabalho|ve[ií]culos oficiais|"
+                  r"sos mulher|viol[eê]ncia (dom[eé]stica|sexual)|proteja nossas crian|reciclar|fake ?news|elei[cç][oõ]es ?2020|import[aâ]ncia de votar|setembro amarelo|"
+                  r"o mp-ap est[aá] vigilante|o minist[eé]rio p[uú]blico n[aã]o para|amor em sol"),
+    ("Datas e homenagens", r"^dia (da|das|do|dos|nacional)\b|homenage|mulheres (que inspiram|do mp)|cantata|santa missa"),
+    ("Eventos", r"corrida|hackfest"),
+]
+
+
+def refinar_programa(titulo, prog):
+    """Aplica REGRAS_PROGRAMA a vídeos em 'Institucional' ou a reportagens de TV classificadas como Jornal MP-AP."""
+    t = titulo.lower()
+    for nome, rx in REGRAS_PROGRAMA:
+        if nome == "Na TV" and re.search(rx, t): return nome
+        if prog == "Institucional" and re.search(rx, t): return nome
+    return prog
 
 def hms(s):
     s = int(float(s or 0)); return "%02d:%02d:%02d" % (s // 3600, (s % 3600) // 60, s % 60)
@@ -299,6 +327,7 @@ def coletar_videos(raw):
         if not iso: continue
         y, m, d = iso.split("-")
         prog, tema, sub, resumo = categorize(titulo)
+        prog = refinar_programa(titulo, prog)
         if aprox: resumo += " (data aproximada, pela posição no canal)"
         area, conf = classifica((titulo + " ") * 2 + tema)
         try: ds = int(float(dur))
