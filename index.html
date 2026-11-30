@@ -784,9 +784,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
  <div class="srow">
   <button id="sbtn" type="button" onclick="semSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Pesquisar</button>
   <button id="slbtn" type="button" onclick="limparBusca()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Limpar</button>
-  <button class="sfsrc on" type="button" data-src="" onclick="semSrc(this)">Tudo</button>
-  <button class="sfsrc" type="button" data-src="v" onclick="semSrc(this)">Vídeos</button>
-  <button class="sfsrc" type="button" data-src="n" onclick="semSrc(this)">Notícias</button>
+  <select id="fsrcB" class="selpill" title="Tipo de conteúdo" onchange="semSrcCur=this.value;semSearch()"><option value="">Tipo: vídeos e notícias</option><option value="v">Só vídeos</option><option value="n">Só notícias</option></select>
   <button id="sdbtn" type="button" onclick="togglePeriodo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> Período <span class="dct">0</span></button>
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
   <select id="fmembB" class="selpill" title="Filtrar por membro do MP-AP citado"><option value="">Membro citado: todos</option></select>
@@ -915,11 +913,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
   </section>
   <div class="sec">
    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-    <div id="clipFmt" role="group" aria-label="Formato" style="display:flex;gap:6px;flex-wrap:wrap;width:100%">
-     <button type="button" class="sfsrc on" data-f="">Tudo</button>
-     <button type="button" class="sfsrc" data-f="noticia">Notícias</button>
-     <button type="button" class="sfsrc" data-f="video">Vídeos</button>
-    </div>
+    <select id="clipFmt" class="selpill" title="Formato" style="max-width:none"><option value="">Formato: notícias e vídeos</option><option value="noticia">Só notícias</option><option value="video">Só vídeos</option></select>
     <input id="clipq" type="search" placeholder="Filtrar por palavra…" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;background:#fff;color:#1d2733;color-scheme:light">
     <select id="clipfonte" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></select>
     <select id="clipano" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></select>
@@ -997,7 +991,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <h3><span class="man-n">2</span> Buscar — o coração do sistema</h3>
     <p>Pesquisa <b>nos dois acervos ao mesmo tempo</b>, vídeos e notícias. Digite uma ou mais palavras: o resultado precisa conter todas elas, acentos são ignorados e a ordem não importa. Ao abrir, a aba fica vazia: os resultados aparecem quando você digita algo ou escolhe um filtro.</p>
     <ul class="man-list">
-     <li><b>Fonte</b> — os botões Tudo, Vídeos e Notícias restringem o tipo de conteúdo.</li>
+     <li><b>Tipo</b> — o menu “Tipo” escolhe vídeos e notícias juntos, só vídeos ou só notícias.</li>
      <li><b>Período</b> — filtra por intervalo De/Até ou pela combinação de ano, mês e dia. Sem termo digitado, lista tudo o que saiu no período.</li>
      <li><b>Programa</b> — filtra por programa do canal (Jornal MP-AP, Informe MP, Radar MP, Saúde Cidadã e outros), com a contagem de episódios.</li>
      <li><b>Membro citado</b> — mostra só os vídeos (pela transcrição) e as notícias (pelo texto integral) que citam o membro do MP-AP escolhido, com a contagem de itens de cada um. Combina com palavras, fonte, período e programa.</li>
@@ -1013,7 +1007,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <h3><span class="man-n">3</span> Clipping — o MP-AP na imprensa</h3>
     <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga. Ao abrir, a aba fica vazia: as matérias aparecem quando você digita uma palavra ou escolhe um filtro.</p>
     <ul class="man-list">
-     <li><b>Formato</b> — os botões Tudo, Notícias e Vídeos separam as matérias escritas das reportagens em vídeo (G1/Rede Amazônica e canais de TV do Amapá); cada card mostra o selo NOTÍCIA ou VÍDEO.</li>
+     <li><b>Formato</b> — o menu “Formato” separa as matérias escritas das reportagens em vídeo (G1/Rede Amazônica e canais de TV do Amapá); cada card mostra o selo NOTÍCIA ou VÍDEO.</li>
      <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), unidade citada, membro citado, favoritos e período De/Até. Na imprensa, Corregedoria, Ouvidoria, Escola e GAECO só contam quando a matéria liga a unidade ao Ministério Público (evita confundir com a Corregedoria do CNJ ou a Ouvidoria do TJAP, por exemplo).</li>
      <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria; o filtro <b>só favoritos</b> monta a seleção para um relatório. Fica salvo neste computador.</li>
      <li><b>Resumo</b> — abre as frases-chave e os tópicos da matéria, calculados no próprio computador.</li>
@@ -1571,7 +1565,7 @@ function semIndex(){
  return SIDX;
 }
 let semSrcCur='';
-function semSrc(b){document.querySelectorAll('.sfsrc').forEach(x=>x.classList.remove('on'));b.classList.add('on');semSrcCur=b.dataset.src;semSearch();}
+function semSrc(v){semSrcCur=v||'';if(el('fsrcB'))el('fsrcB').value=semSrcCur;semSearch();}
 function landingB(){
  const chips=['criança e adolescente','violência doméstica','meio ambiente','saúde','educação','feminicídio'];
  return '<div class="chips">'+chips.map(c=>'<span class="chip" onclick="setSQ(\''+c+'\')">'+c+'</span>').join('')+'</div>';
@@ -1580,7 +1574,7 @@ window.setSQ=v=>{el('sq').value=v;el('sq').focus();semSearch();};
 window.limparBusca=()=>{
  el('sq').value='';
  semSrcCur='';
- document.querySelectorAll('.sfsrc').forEach(x=>x.classList.toggle('on',x.dataset.src===''));
+ if(el('fsrcB'))el('fsrcB').value='';
  limparPeriodo(true);
  if(el('fprogB')){el('fprogB').value='';if(el('fmembB'))el('fmembB').value='';if(el('funidB'))el('funidB').value='';pcount();}
  semSearch();el('sq').focus();
@@ -1665,6 +1659,7 @@ function pcount(){
  s.classList.toggle('has',!!s.value);
  if(el('fmembB'))el('fmembB').classList.toggle('has',!!el('fmembB').value);
  if(el('funidB'))el('funidB').classList.toggle('has',!!el('funidB').value);
+ if(el('fsrcB'))el('fsrcB').classList.toggle('has',!!el('fsrcB').value);
 }
 function periodoAtivo(){return {d:el('fdia').value,m:el('fmesB').value,a:el('fanoB').value,
  ini:el('dini').value,fim:el('dfim').value};}   // ini/fim no formato AAAA-MM-DD
@@ -2283,9 +2278,9 @@ function renderClipping(){
    el('clipfav').checked=false; clipMes=''; clipFormato=''; marcaFmt(); renderClipping();
   });
   el('clipq').addEventListener('input',renderClipping);
-  el('clipFmt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;clipFormato=b.dataset.f;marcaFmt();renderClipping();});
-  {const nv=CLIPPING.filter(c=>fmtClip(c)==='video').length;const bs=el('clipFmt').querySelectorAll('button');
-   bs[1].textContent='Notícias ('+fmtN(CLIPPING.length-nv)+')';bs[2].textContent='Vídeos ('+fmtN(nv)+')';}
+  el('clipFmt').addEventListener('change',()=>{clipFormato=el('clipFmt').value;marcaFmt();renderClipping();});
+  {const nv=CLIPPING.filter(c=>fmtClip(c)==='video').length;const o=el('clipFmt').options;
+   o[1].textContent='Só notícias ('+fmtN(CLIPPING.length-nv)+')';o[2].textContent='Só vídeos ('+fmtN(nv)+')';}
   sel.addEventListener('change',renderClipping);
   el('clipfonte').addEventListener('change',renderClipping);
   el('clipini').addEventListener('change',renderClipping);
@@ -2338,7 +2333,7 @@ window.clipMais=()=>{
  el('cliplist').insertAdjacentHTML('beforeend',cardsClip(its.slice(CLIP_N,ate),window.__clipQ||''));
  CLIP_N=ate; renderClipMais(its,window.__clipQ||'');
 };
-function marcaFmt(){el('clipFmt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===clipFormato));}
+function marcaFmt(){const s=el('clipFmt');s.value=clipFormato;s.classList.toggle('has',!!clipFormato);}
 function renderClipLista(its,q){ el('cliplist').innerHTML=cardsClip(its,q)||(window.__clipAtivo===false?'<div class="sec empty">Digite uma palavra ou escolha um filtro para ver os resultados.</div>':'<div class="tag">Nenhuma notícia encontrada.</div>'); }
 function cardsClip(its,q){
  return its.map(c=>{
@@ -2399,6 +2394,7 @@ build();applyCfg();applyTheme();renderReports();fillPeriodo();
 ['fdia','fmesB','fanoB','dini','dfim','fprogB','fmembB','funidB'].forEach(id=>el(id).addEventListener('change',()=>semSearch()));
 setTimeout(()=>{try{fillMembros();}catch(e){console.error(e);}},1200);
 setTimeout(()=>{try{fillUnidades();}catch(e){console.error(e);}},1600);
+if(el('fsrcB')){const o=el('fsrcB').options;o[1].textContent='Só vídeos ('+fmtN(RAW.length)+')';o[2].textContent='Só notícias ('+fmtN(NEWS.length)+')';}
 semSearch();
 </script></main></div></body></html>
 
