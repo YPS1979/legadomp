@@ -808,6 +808,18 @@ body.dark .clipia-out a{color:#7db8e8}
    <div class="num" id="anHeroNums"></div>
   </div>
  </section>
+ <div id="anIaBar" hidden style="margin:-4px 0 14px"><button class="btn btn-ia" id="anIaBtn" type="button" aria-expanded="false" aria-controls="anIa">✦ Perguntar ao Claude</button></div>
+ <section id="anIa" class="clipia" aria-label="Perguntar ao Claude sobre os indicadores" hidden>
+  <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude calcula os indicadores do canal, do portal e do clipping e responde com os números. Usa a sua conta Claude.</span></div>
+  <textarea id="anIaQ" rows="2" placeholder="Ex.: Qual programa do canal tem a maior audiência média e o melhor engajamento?"></textarea>
+  <div class="clipia-acts">
+   <button class="btn" id="anIaGo" type="button">Perguntar</button>
+   <button class="btn ghost" id="anIaStop" type="button" hidden>Parar</button>
+   <span class="tag" id="anIaSt" role="status" aria-live="polite"></span>
+  </div>
+  <div class="clipia-sug" id="anIaSug"></div>
+  <div id="anIaOut" class="clipia-out" hidden></div>
+ </section>
  <div class="grupo gyt">
   <div class="ghead"><span class="gico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M10.2 9.3l4.8 2.7-4.8 2.7z" fill="currentColor" stroke="none"/></svg></span>
    <div><h2 class="gtit">Canal Youtube</h2><div class="gsub">Desempenho</div></div></div>
@@ -2426,6 +2438,94 @@ semSearch();
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
   $('buscaIaBtn').hidden=false;}).catch(()=>{});}
+})();
+</script>
+<script>
+// ---- Analytics: Perguntar ao Claude sobre os indicadores (capacidade "sample") ----
+(function(){
+ const $=id=>document.getElementById(id);
+ const V=window.__RAW||[],N=window.__NEWS||[],C=window.__CLIPPING||[];
+ const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const iso=d=>{const m=String(d||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(d||'').slice(0,10);};
+ const MET=(typeof METRICS!=='undefined'&&METRICS)||{m:{},canal:{}};
+ const noPeriodo=(d,inp)=>!(inp.de&&d<String(inp.de))&&!(inp.ate&&d>String(inp.ate));
+ const contaPor=(arr,fn)=>{const k={};arr.forEach(x=>[].concat(fn(x)).forEach(v=>{if(v)k[v]=(k[v]||0)+1;}));return Object.entries(k).sort((a,b)=>b[1]-a[1]);};
+ function videos(inp){const pr=fold(inp.programa);const ord=String(inp.ordenar||'visualizacoes');const lim=Math.min(Math.max(Number(inp.limite)||10,1),30);
+  const L=V.map((v,i)=>{const m=MET.m[v.id]||{};const vl=m.vl||m.v||0;return {id:'v'+i,titulo:v.t,data:iso(v.data),programa:v.prog,area:v.area,
+   visualizacoes:m.v||0,curtidas:m.l||0,comentarios:m.c||0,engajamento_pct:(m.l&&vl>=30)?+(m.l/vl*100).toFixed(1):null};})
+   .filter(o=>(!pr||fold(o.programa).includes(pr))&&noPeriodo(o.data,inp));
+  const key={visualizacoes:'visualizacoes',curtidas:'curtidas',comentarios:'comentarios',engajamento:'engajamento_pct',data:'data'}[ord]||'visualizacoes';
+  L.sort((a,b)=>(b[key]??-1)>(a[key]??-1)?1:-1);
+  const tot=L.reduce((a,o)=>a+o.visualizacoes,0);
+  const porProg={};L.forEach(o=>{const p=porProg[o.programa]=porProg[o.programa]||{videos:0,visualizacoes:0};p.videos++;p.visualizacoes+=o.visualizacoes;});
+  return {videos:L.length,visualizacoes_total:tot,media_por_video:L.length?Math.round(tot/L.length):0,
+   por_programa:Object.entries(porProg).map(([k,v])=>({programa:k,videos:v.videos,media_visualizacoes:Math.round(v.visualizacoes/v.videos)})).sort((a,b)=>b.media_visualizacoes-a.media_visualizacoes).slice(0,25),
+   lista:L.slice(0,lim)};}
+ function canal(){const c=MET.canal||{};return {inscritos:c.inscritos,visualizacoes_canal:c.views_canal,videos_no_canal:c.videos_canal,
+  curtidas_comentarios_inscritos_medidos_em:MET.gerado_em,visualizacoes_por_video_medidas_em:MET.views_em||MET.gerado_em,
+  videos_no_acervo:V.length,noticias_no_acervo:N.length,materias_no_clipping:C.length,historico:(MET.hist||[]).slice(-12)};}
+ function noticias(inp){const por=String(inp.por||'ano');const L=N.map(n=>({d:iso(n.data),area:n.area,cat:n.cat,antigo:!!n.fonte})).filter(o=>o.d&&noPeriodo(o.d,inp));
+  const f={ano:o=>o.d.slice(0,4),mes:o=>o.d.slice(0,7),area:o=>o.area||'—',assunto:o=>o.cat||'(sem assunto)',portal:o=>o.antigo?'portal antigo (1998–2011)':'portal atual'}[por]||(o=>o.d.slice(0,4));
+  const r=contaPor(L,f);return {total:L.length,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-60):r.slice(0,30)};}
+ function clipping(inp){const por=String(inp.por||'veiculo');const t=fold(inp.termos);
+  const L=C.filter(c=>noPeriodo(c.data||'',inp)&&(!t||fold(c.titulo+' '+c.resumo).includes(t)));
+  const f={veiculo:c=>c.veiculo,ano:c=>(c.data||'').slice(0,4),mes:c=>(c.data||'').slice(0,7),area:c=>c.area||'—',membro:c=>c.membros||[],tipo:c=>c.tipo||'Matéria'}[por]||(c=>c.veiculo);
+  const r=contaPor(L,f);const rep=L.filter(c=>c.repercute).length;
+  return {total:L.length,repercutem_noticia_do_portal:rep,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-60):r.slice(0,30)};}
+ function st(t){$('anIaSt').textContent=t;}
+ const P={type:'object',properties:{}};
+ const TOOLS=[
+  {name:'metricas_videos',description:'Métricas dos vídeos do canal: total, média por vídeo, média por programa e lista ordenada {id,titulo,data,programa,visualizacoes,curtidas,comentarios,engajamento_pct}. Filtros opcionais por programa e período.',
+   inputSchema:{type:'object',properties:{ordenar:{type:'string',enum:['visualizacoes','curtidas','comentarios','engajamento','data']},programa:{type:'string'},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string'},limite:{type:'number'}}},
+   execute:(i)=>{st('Calculando métricas dos vídeos…');return videos(i);}},
+  {name:'resumo_canal',description:'Números gerais: inscritos, visualizações do canal, tamanho do acervo, datas de medição e histórico recente.',inputSchema:P,
+   execute:()=>{st('Lendo o resumo do canal…');return canal();}},
+  {name:'serie_noticias',description:'Notícias do portal agrupadas por "ano", "mes", "area", "assunto" ou "portal", com filtro de período.',
+   inputSchema:{type:'object',properties:{por:{type:'string',enum:['ano','mes','area','assunto','portal']},de:{type:'string'},ate:{type:'string'}},required:['por']},
+   execute:(i)=>{st('Contando notícias por '+(i.por||'ano')+'…');return noticias(i);}},
+  {name:'serie_clipping',description:'Matérias da imprensa (clipping) agrupadas por "veiculo", "ano", "mes", "area", "membro" ou "tipo", com filtro de período e palavra opcional; inclui quantas repercutem notícia do portal.',
+   inputSchema:{type:'object',properties:{por:{type:'string',enum:['veiculo','ano','mes','area','membro','tipo']},de:{type:'string'},ate:{type:'string'},termos:{type:'string'}},required:['por']},
+   execute:(i)=>{st('Contando o clipping por '+(i.por||'veículo')+'…');return clipping(i);}}
+ ];
+ const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
+ const REGRAS=IDIOMA+' Você é o analista de indicadores da Assessoria de Comunicação do Ministério Público do Amapá (MP-AP). '
+  +'Os dados são do painel Legado MP-AP: vídeos do canal @CanalMPAP com métricas do YouTube, notícias do portal do MP-AP e o clipping da imprensa. '
+  +'Use as ferramentas metricas_videos, resumo_canal, serie_noticias e serie_clipping para obter os números; não estime nem invente valores. '
+  +'Diga sempre a data de medição das métricas do YouTube (resumo_canal informa). Engajamento = curtidas ÷ visualizações da mesma data. '
+  +'Responda de forma objetiva, com os números principais e uma leitura curta do que eles indicam para a comunicação do MP-AP. '
+  +'Ao citar um vídeo específico, escreva [#id] logo depois (ex.: [#v12]). Datas no formato AAAA-MM-DD nas ferramentas. Não use tabelas.';
+ function render(text){const out=$('anIaOut');out.hidden=false;let h=esc(text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\[#v(\d+)\]/g,(m,i)=>{const v=V[Number(i)];if(!v)return '';const lab=esc('vídeo, '+String(v.data||''));
+   return /^https:\/\//.test(v.link||'')?'<a href="'+esc(v.link)+'" target="_blank" rel="noopener" title="'+esc(v.t)+'">['+lab+']</a>':'['+lab+']';});
+  out.innerHTML=h.split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');}
+ const MSG={not_granted:'Você não autorizou esta página a usar o Claude.',sampling_disabled:'O Claude não está disponível para esta conta.',
+  rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo daqui a pouco.',session_expired:'Sua sessão expirou: entre de novo no claude.ai.',
+  refused:'O Claude não respondeu a essa pergunta. Tente reformular.',empty_completion:'Sem resposta. Tente perguntar de outro jeito.',
+  prompt_too_large:'A pergunta ficou grande demais. Seja mais específico.'};
+ let ctl=null,sample=null,podeTools=false;
+ async function perguntar(){const q=$('anIaQ').value.trim();if(!q||!sample)return;
+  ctl=new AbortController();$('anIaGo').disabled=true;$('anIaStop').hidden=false;st('Pensando…');$('anIaOut').hidden=true;
+  const FIM='\n\nLembrete: responda somente em português do Brasil.';
+  let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
+  if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
+  else{const dados={canal:canal(),videos:videos({limite:15}),noticias_por_ano:noticias({por:'ano'}),clipping_por_veiculo:clipping({por:'veiculo'}),clipping_por_ano:clipping({por:'ano'})};
+   input=REGRAS.replace(/Use as ferramentas.*?valores\. /,'Use só os dados abaixo; não estime nem invente valores. ')+'\n\nDados (JSON):\n'+JSON.stringify(dados)+'\n\nPergunta: '+q+FIM;opts.cache=false;}
+  try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
+  catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('anIaOut').hidden=true;
+   if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('anIaBar').hidden=true;$('anIa').hidden=true;}}
+  finally{$('anIaGo').disabled=false;$('anIaStop').hidden=true;ctl=null;}}
+ const SUG=['Qual programa do canal tem a maior audiência média e o melhor engajamento?','Como evoluiu a produção de notícias do portal ano a ano?','Quais veículos mais noticiaram o MP-AP e em quais áreas?','Quais membros do MP-AP mais aparecem na imprensa desde 2024?'];
+ $('anIaSug').innerHTML=SUG.map((t,i)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>').join('');
+ $('anIaSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('anIaQ').value=SUG[Number(b.dataset.i)];$('anIaQ').focus();});
+ $('anIaBtn').addEventListener('click',()=>{const p=$('anIa');p.hidden=!p.hidden;$('anIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('anIaQ').focus();});
+ $('anIaGo').addEventListener('click',perguntar);
+ $('anIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ $('anIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
+ if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
+  try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
+  $('anIaBar').hidden=false;}).catch(()=>{});}
 })();
 </script>
 </body></html>
