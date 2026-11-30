@@ -768,7 +768,7 @@ body.dark .clipia-out a{color:#7db8e8}
   <button class="sfsrc" type="button" data-src="n" onclick="semSrc(this)">Notícias</button>
   <button id="sdbtn" type="button" onclick="togglePeriodo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> Período <span class="dct">0</span></button>
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
-  <button class="btn btn-ia" id="buscaIaBtn" type="button" hidden aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
+  <button class="btn btn-ia" id="buscaIaBtn" type="button" aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
  </div>
  <section id="buscaIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o acervo" style="margin-top:12px;text-align:left">
   <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nos vídeos do canal (com transcrição) e nas notícias do portal, e responde citando as fontes. Usa a sua conta Claude.</span></div>
@@ -808,7 +808,7 @@ body.dark .clipia-out a{color:#7db8e8}
    <div class="num" id="anHeroNums"></div>
   </div>
  </section>
- <div id="anIaBar" hidden style="margin:-4px 0 14px"><button class="btn btn-ia" id="anIaBtn" type="button" aria-expanded="false" aria-controls="anIa">✦ Perguntar ao Claude</button></div>
+ <div id="anIaBar" style="margin:-4px 0 14px"><button class="btn btn-ia" id="anIaBtn" type="button" aria-expanded="false" aria-controls="anIa">✦ Perguntar ao Claude</button></div>
  <section id="anIa" class="clipia" aria-label="Perguntar ao Claude sobre os indicadores" hidden>
   <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude calcula os indicadores do canal, do portal e do clipping e responde com os números. Usa a sua conta Claude.</span></div>
   <textarea id="anIaQ" rows="2" placeholder="Ex.: Qual programa do canal tem a maior audiência média e o melhor engajamento?"></textarea>
@@ -878,7 +878,7 @@ body.dark .clipia-out a{color:#7db8e8}
     <button class="btn btn-glass" id="clipDlRes">Baixar resumos .txt</button>
     <button class="btn btn-glass" id="clipDlTxt">Baixar textos completos .txt</button>
     <button class="btn btn-glass" id="clipBoletim">Boletim em PDF</button>
-    <button class="btn btn-ia" id="clipIaBtn" type="button" hidden aria-expanded="false" aria-controls="clipIa">✦ Perguntar ao Claude</button>
+    <button class="btn btn-ia" id="clipIaBtn" type="button" aria-expanded="false" aria-controls="clipIa">✦ Perguntar ao Claude</button>
    </div>
    <section id="clipIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o clipping">
     <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nas matérias do clipping e responde citando as fontes. Usa a sua conta Claude.</span></div>
@@ -2326,7 +2326,7 @@ semSearch();
   prompt_too_large:'A pesquisa ficou grande demais. Faça uma pergunta mais específica.'};
  let ctl=null,sample=null,podeTools=false;
  async function perguntar(){
-  const q=$('clipIaQ').value.trim();if(!q||!sample)return;
+  const q=$('clipIaQ').value.trim();if(!sample){st('O Perguntar ao Claude só funciona com o painel aberto no claude.ai, no navegador do computador (Chrome, Edge ou Safari), com a sua conta. Nesta forma de visualização o recurso não está disponível.');return;}if(!q){st('Escreva a pergunta.');return;}
   ctl=new AbortController();$('clipIaGo').disabled=true;$('clipIaStop').hidden=false;st('Pensando…');$('clipIaOut').hidden=true;
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
@@ -2335,7 +2335,7 @@ semSearch();
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('clipIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
-   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('clipIaBtn').hidden=true;$('clipIa').hidden=true;}}
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){sample=null;}}
   finally{$('clipIaGo').disabled=false;$('clipIaStop').hidden=true;ctl=null;}
  }
  const SUG=['Quais membros do MP-AP mais apareceram na imprensa em 2025?','O que foi publicado sobre operações do GAECO?','Resuma a cobertura sobre saúde pública no último ano','Quais veículos mais noticiaram o MP-AP em 2026?'];
@@ -2347,7 +2347,7 @@ semSearch();
  $('clipIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
-  $('clipIaBtn').hidden=false;}).catch(()=>{});}
+  }).catch(()=>{});}
 })();
 </script>
 <script>
@@ -2417,7 +2417,7 @@ semSearch();
   refused:'O Claude não respondeu a essa pergunta. Tente reformular.',empty_completion:'Sem resposta. Tente perguntar de outro jeito.',
   prompt_too_large:'A pesquisa ficou grande demais. Faça uma pergunta mais específica.'};
  let ctl=null,sample=null,podeTools=false;
- async function perguntar(){const q=$('buscaIaQ').value.trim();if(!q||!sample)return;
+ async function perguntar(){const q=$('buscaIaQ').value.trim();if(!sample){st('O Perguntar ao Claude só funciona com o painel aberto no claude.ai, no navegador do computador (Chrome, Edge ou Safari), com a sua conta. Nesta forma de visualização o recurso não está disponível.');return;}if(!q){st('Escreva a pergunta.');return;}
   ctl=new AbortController();$('buscaIaGo').disabled=true;$('buscaIaStop').hidden=false;st('Pensando…');$('buscaIaOut').hidden=true;
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
@@ -2426,7 +2426,7 @@ semSearch();
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('buscaIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
-   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('buscaIaBtn').hidden=true;$('buscaIa').hidden=true;}}
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){sample=null;}}
   finally{$('buscaIaGo').disabled=false;$('buscaIaStop').hidden=true;ctl=null;}}
  const SUG=['O que o MP-AP divulgou sobre violência contra a mulher em 2025?','Quais episódios do Radar MP trataram de meio ambiente?','Resuma a atuação do MP-AP na educação segundo o portal','Quantos vídeos e notícias há por ano desde 2020?'];
  $('buscaIaSug').innerHTML=SUG.map((t,i)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>').join('');
@@ -2437,7 +2437,7 @@ semSearch();
  $('buscaIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
-  $('buscaIaBtn').hidden=false;}).catch(()=>{});}
+  }).catch(()=>{});}
 })();
 </script>
 <script>
@@ -2504,7 +2504,7 @@ semSearch();
   refused:'O Claude não respondeu a essa pergunta. Tente reformular.',empty_completion:'Sem resposta. Tente perguntar de outro jeito.',
   prompt_too_large:'A pergunta ficou grande demais. Seja mais específico.'};
  let ctl=null,sample=null,podeTools=false;
- async function perguntar(){const q=$('anIaQ').value.trim();if(!q||!sample)return;
+ async function perguntar(){const q=$('anIaQ').value.trim();if(!sample){st('O Perguntar ao Claude só funciona com o painel aberto no claude.ai, no navegador do computador (Chrome, Edge ou Safari), com a sua conta. Nesta forma de visualização o recurso não está disponível.');return;}if(!q){st('Escreva a pergunta.');return;}
   ctl=new AbortController();$('anIaGo').disabled=true;$('anIaStop').hidden=false;st('Pensando…');$('anIaOut').hidden=true;
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
@@ -2514,7 +2514,7 @@ semSearch();
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('anIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
-   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('anIaBar').hidden=true;$('anIa').hidden=true;}}
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){sample=null;}}
   finally{$('anIaGo').disabled=false;$('anIaStop').hidden=true;ctl=null;}}
  const SUG=['Qual programa do canal tem a maior audiência média e o melhor engajamento?','Como evoluiu a produção de notícias do portal ano a ano?','Quais veículos mais noticiaram o MP-AP e em quais áreas?','Quais membros do MP-AP mais aparecem na imprensa desde 2024?'];
  $('anIaSug').innerHTML=SUG.map((t,i)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>').join('');
@@ -2525,7 +2525,7 @@ semSearch();
  $('anIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
-  $('anIaBar').hidden=false;}).catch(()=>{});}
+  }).catch(()=>{});}
 })();
 </script>
 </body></html>
