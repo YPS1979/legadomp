@@ -152,6 +152,7 @@ def main():
     open(ARQ, "w", encoding="utf-8").write(h)
     print(f"marcos inseridos: {sum(len(v) for v in novos.values())} · total na linha do tempo: {len(marcos)}")
     print(", ".join(f"{a}: +{len(v)}" for a, v in sorted(novos.items())))
+    import marcos_citacoes; marcos_citacoes.main()
     import resumo_linha; resumo_linha.main()
 
 

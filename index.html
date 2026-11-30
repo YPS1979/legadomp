@@ -1030,8 +1030,8 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <h3><span class="man-n">4</span> Linha do Tempo — a memória institucional</h3>
     <p>Os marcos do MP-AP desde 1991, ano a ano: posses, eleições do PGJ, remoções e promoções, Corregedoria-Geral, concursos, inovação, reconhecimentos e os registros do Memorial — inclusive marcos de 1998 a 2011 tirados do portal antigo.</p>
     <ul class="man-list">
-     <li><b>Mostrar</b> — filtra por categoria; a régua de anos e décadas leva direto ao período.</li>
-     <li><b>Exportar ▾</b> — Marcos (.txt), Planilha (.csv) e Linha do tempo (PDF), respeitando a categoria escolhida.</li>
+     <li><b>Mostrar, Membro e Unidade</b> — filtram por categoria, por membro do MP-AP citado e por unidade citada (Promotorias, CAOs, Corregedoria, Ouvidoria, GAECO e outras), combinados; a régua de anos e décadas leva direto ao período. Membros e unidades são reconhecidos no título, no resumo e no texto da notícia ligada ao marco, inclusive com nomes completos (ex.: “Ivana Lúcia Franco Cei”).</li>
+     <li><b>Exportar ▾</b> — Marcos (.txt), Planilha (.csv) e Linha do tempo (PDF), respeitando os filtros escolhidos.</li>
      <li><b>✦ Perguntar ao Claude</b> — perguntas sobre a história do MP-AP, respondidas com os marcos citados e links.</li>
     </ul>
    </div>
@@ -1633,12 +1633,15 @@ let MEMB_PRONTO=false;
 // um nome por pessoa (junta grafias com e sem acento; fica a acentuada) e só nomes com nome e sobrenome
 const MEMB_F=(()=>{const m=new Map();(typeof MEMBROS!=='undefined'?MEMBROS:[]).forEach(n=>{const f=bfold(n);if(f.split(' ').length<2)return;
  const ant=m.get(f);if(!ant||n.normalize('NFD').length>ant.normalize('NFD').length)m.set(f,n);});return [...m].map(([f,n])=>[n,f]);})();
-const MEMB_RX=MEMB_F.length?new RegExp('(?:^|[^a-z0-9])('+MEMB_F.map(x=>x[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-z0-9])','g'):null;
-const MEMB_DE=Object.fromEntries(MEMB_F.map(([n,f])=>[f,n]));
+// aceita até 3 nomes do meio entre o primeiro e o último ("Ivana Lúcia Franco Cei" = "Ivana Cei")
+const MEMB_CH={};const _pref=(a,b)=>{const wa=a.split(' ').length,wb=b.split(' ').length;return wa!==wb?wa<wb:a.normalize('NFD').length>b.normalize('NFD').length;};
+MEMB_F.forEach(([n,f])=>{const w=f.split(' ');const k=w[0]+' '+w[w.length-1];if(!MEMB_CH[k]||_pref(n,MEMB_CH[k]))MEMB_CH[k]=n;});
+const MEMB_RX=MEMB_F.length?new RegExp('(?:^|[^a-z0-9])('+MEMB_F.map(([,f])=>{const w=f.split(' ');return w[0]+'(?: [a-z]+){0,3}? '+w[w.length-1];}).join('|')+')(?![a-z0-9])','g'):null;
+const MEMB_DE={get:x=>{const w=x.split(' ');return MEMB_CH[w[0]+' '+w[w.length-1]];}};
 function membrosDe(d){
  if(d._memb)return d._memb;const set=new Set();
  if(MEMB_RX){const f=bfold(((d.t||d.titulo||'')+' '+(d.txt||d.resumo||'')));MEMB_RX.lastIndex=0;let m;
-  while((m=MEMB_RX.exec(f))){set.add(MEMB_DE[m[1]]);MEMB_RX.lastIndex=m.index+m[0].length;}}
+  while((m=MEMB_RX.exec(f))){const n=MEMB_DE.get(m[1]);if(n)set.add(n);MEMB_RX.lastIndex=m.index+m[0].length;}}
  d._memb=set;return set;
 }
 function fillMembros(){
@@ -2703,20 +2706,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const IDX=L.map((m,i)=>({i,t:fold(m.titulo),r:fold(m.res),tp:fold(m.tipo),d:m.data}));
  const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
  function filtrar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
-  const tp=fold(inp.tipo),de=String(inp.de||''),ate=String(inp.ate||'');const out=[];
-  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
+  const tp=fold(inp.tipo),de=String(inp.de||''),ate=String(inp.ate||''),mb=fold(inp.membro),un=fold(inp.unidade);const out=[];
+  for(const o of IDX){if(tp&&!o.tp.includes(tp))continue;const mm=L[o.i];if(mb&&!(mm.membros||[]).some(x=>fold(x).includes(mb)))continue;if(un&&!(mm.unidades||[]).some(x=>fold(x).includes(un)))continue;if(de&&o.d<de)continue;if(ate&&o.d.slice(0,ate.length)>ate)continue;
    let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=3;if(o.r.includes(w))sc+=1;}
    if(termos.length&&sc<Math.max(1,Math.ceil(termos.length/2)))continue;out.push([sc,o]);}
   return out.sort((a,b)=>b[0]-a[0]||(a[1].d<b[1].d?-1:1));}
  function buscar(inp){const r=filtrar(inp);const lim=Math.min(Math.max(Number(inp.limite)||20,1),40);
-  return {total_encontrado:r.length,marcos:r.slice(0,lim).map(([,o])=>{const m=L[o.i];return {id:'m'+o.i,data:m.data,tipo:m.tipo,titulo:m.titulo,resumo:(m.res||'').slice(0,300)};})};}
+  return {total_encontrado:r.length,marcos:r.slice(0,lim).map(([,o])=>{const m=L[o.i];return {id:'m'+o.i,data:m.data,tipo:m.tipo,titulo:m.titulo,membros:m.membros||[],unidades:m.unidades||[],resumo:(m.res||'').slice(0,300)};})};}
  function contar(inp){const por=String(inp.por||'tipo');const k={};
   for(const [,o] of filtrar(inp)){const m=L[o.i];const v=por==='ano'?m.data.slice(0,4):por==='decada'?m.data.slice(0,3)+'0s':m.tipo;k[v]=(k[v]||0)+1;}
   const e=Object.entries(k);return {total:e.reduce((a,x)=>a+x[1],0),por,contagem:por==='tipo'?e.sort((a,b)=>b[1]-a[1]):e.sort((a,b)=>a[0]<b[0]?-1:1)};}
  function st(t){$('lnIaSt').textContent=t;}
  const TOOLS=[
   {name:'buscar_marcos',description:'Busca marcos da linha do tempo do MP-AP por palavras (título e resumo), categoria e período. Devolve total_encontrado e até 40 marcos {id,data,tipo,titulo,resumo}, em ordem de relevância e depois cronológica.',
-   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},limite:{type:'number'}}},
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},membro:{type:'string',description:'nome do membro do MP-AP citado'},unidade:{type:'string',description:'unidade citada, ex.: Corregedoria-Geral, Ouvidoria, CAO da Infância, Promotoria de Santana'},limite:{type:'number'}}},
    execute:(i)=>{st('Buscando marcos: '+[i.termos,i.tipo,i.de&&('desde '+i.de)].filter(Boolean).join(' · ')+'…');return buscar(i);}},
   {name:'contar_marcos',description:'Conta marcos, com os mesmos filtros de buscar_marcos, agrupando por "tipo", "ano" ou "decada".',
    inputSchema:{type:'object',properties:{por:{type:'string',enum:['tipo','ano','decada']},termos:{type:'string'},tipo:{type:'string'},de:{type:'string'},ate:{type:'string'}},required:['por']},
@@ -2769,8 +2772,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const L=(window.__LINHA&&window.__LINHA.marcos)||[];
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dBR=d=>d.length===10?d.split('-').reverse().join('/'):d;
- function filtroAtual(){try{const f=document.getElementById('linhaf');const sel=f&&f.contentDocument&&f.contentDocument.querySelector('.sel');return sel?sel.value:'';}catch(_){return '';}}
- function marcos(){const t=filtroAtual();return L.filter(m=>!t||m.tipo===t).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
+ function valIf(id){try{const f=document.getElementById('linhaf');const e=f&&f.contentDocument&&f.contentDocument.getElementById(id);return e?e.value:'';}catch(_){return '';}}
+ function filtroAtual(){return [valIf('f-m'),valIf('f-mb'),valIf('f-un')].filter(Boolean).join(' · ');}
+ function marcos(){const t=valIf('f-m'),mb=valIf('f-mb'),un=valIf('f-un');return L.filter(m=>(!t||m.tipo===t)&&(!mb||(m.membros||[]).includes(mb))&&(!un||(m.unidades||[]).includes(un))).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
  const hoje=()=>new Date().toLocaleDateString('pt-BR');
  const sufixo=()=>{const t=filtroAtual();return t?'_'+t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').toLowerCase():'';};
  const nomeData=()=>hoje().replace(/\//g,'-');

@@ -1,0 +1,227 @@
+[
+ {
+  "grupo": "Administração superior",
+  "nome": "Procuradoria-Geral de Justiça",
+  "regex": "procuradoria[- ]geral de justica|\\bpgj\\b"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Colégio de Procuradores de Justiça",
+  "regex": "colegio de procuradores|\\bcpj\\b"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Conselho Superior do MP (CSMP)",
+  "regex": "conselho superior do ministerio|\\bcsmp\\b"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Corregedoria-Geral",
+  "regex": "corregedoria"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Ouvidoria",
+  "regex": "ouvidoria"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "GAECO",
+  "regex": "\\bgaeco\\b"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Escola Institucional (CEAF)",
+  "regex": "\\bceaf\\b|escola (superior|institucional) do ministerio|centro de estudos e aperfeicoamento"
+ },
+ {
+  "grupo": "Administração superior",
+  "nome": "Casa dos Conselhos",
+  "regex": "casa dos conselhos"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO da Infância e Juventude",
+  "regex": "\\bcao[- ]?p?ij\\b|centro de apoio operacional[^.]{0,30}infancia|\\bcao (da )?infancia"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO Eleitoral",
+  "regex": "\\bcao[- ]?eleitoral|centro de apoio operacional eleitoral"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO da Educação",
+  "regex": "\\bcao[- ]?edu|centro de apoio operacional[^.]{0,30}educacao|\\bcao (da )?educacao"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO da Cidadania",
+  "regex": "\\bcao[- ]?cid|centro de apoio operacional[^.]{0,30}cidadania|\\bcao (da )?cidadania"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO da Saúde",
+  "regex": "\\bcao[- ]?(da )?saude|centro de apoio operacional[^.]{0,30}saude"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO do Meio Ambiente",
+  "regex": "\\bcao[- ]?(amb|ambiental|do meio ambiente|meio ambiente)|centro de apoio operacional[^.]{0,30}(meio ambiente|ambiental)"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO Criminal",
+  "regex": "\\bcao[- ]?crim|centro de apoio operacional[^.]{0,30}criminal"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO da Mulher",
+  "regex": "\\bcao[- ]?(da )?mulher|centro de apoio operacional[^.]{0,30}mulher"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO Tributário",
+  "regex": "\\bcao[- ]?tribut|centro de apoio operacional[^.]{0,30}tribut"
+ },
+ {
+  "grupo": "Centros de Apoio Operacional (CAO)",
+  "nome": "CAO do Patrimônio Público e Moralidade",
+  "regex": "\\bcao[- ]?(moralidade|pp)\\b|centro de apoio operacional[^.]{0,30}(patrimonio|moralidade)"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria do Patrimônio Público",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?patrimonio publico"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Infância e Juventude",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?infancia"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria do Meio Ambiente e Urbanismo",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?(meio ambiente|urbanismo|conflitos agrarios)"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Saúde",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?saude"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Educação",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?educacao"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Mulher",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?(mulher|violencia domestica)"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria do Tribunal do Júri",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?(tribunal do juri|\\bjuri\\b)"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria de Execução Penal",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?execu[cç](ao|oes) pena"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Cidadania e Direitos Constitucionais",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?(cidadania|direitos constitucionais)"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria do Consumidor",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?consumidor"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria da Família",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?familia"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria de Investigações Cíveis",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?investigac[a-z]* civ"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria do Patrimônio Cultural",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?patrimonio cultural"
+ },
+ {
+  "grupo": "Promotorias por tema",
+  "nome": "Promotoria Criminal",
+  "regex": "promotoria[s]?(?: de justica)?[^.;]{0,45}?criminal"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Santana",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) santana\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Laranjal do Jari",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) laranjal do jari\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Oiapoque",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) oiapoque\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Pedra Branca do Amapari",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) pedra branca do amapari\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Tartarugalzinho",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) tartarugalzinho\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Ferreira Gomes",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) ferreira gomes\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Porto Grande",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) porto grande\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Vitória do Jari",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) vitoria do jari\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Calçoene",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) calcoene\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Amapá",
+  "regex": "promotoria[s]?(?: de justica)?(?: da comarca)? de amapa\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Mazagão",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) mazagao\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Serra do Navio",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) serra do navio\\b"
+ },
+ {
+  "grupo": "Promotorias por comarca",
+  "nome": "Promotoria de Macapá",
+  "regex": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) macapa\\b"
+ }
+]
