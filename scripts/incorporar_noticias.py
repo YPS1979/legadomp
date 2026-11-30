@@ -30,6 +30,8 @@ def main():
         vistos.add(chave(n["url"]))
         item = {"titulo": A.limpa(n["titulo"]), "url": n["url"], "data": n.get("data", ""),
                 "txt": A.limpa(n["txt"]), "cat": n.get("cat", "")}
+        for k in ("fonte", "data_aprox"):
+            if n.get(k): item[k] = n[k]
         area, conf = A.classifica((item["titulo"] + " ") * 2 + item["txt"][:6000])
         if area: item["area"], item["aconf"] = area, conf
         add.append(item)
