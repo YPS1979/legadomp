@@ -7,6 +7,7 @@ Pode ser rodado de novo: pula os vídeos que já estão no clipping.
     python3 scripts/tv_historico.py            # incorpora
     python3 scripts/tv_historico.py --listar   # só mostra o que entraria
 """
+import datetime as dt
 import json, os, subprocess, sys, time
 import atualizar as A
 
@@ -85,6 +86,10 @@ def main():
         for e in cand:
             if e["id"] in pr["tentados"]: continue
             d = detalhes(e["id"]); time.sleep(3)
+            if d and len(str(d.get("upload_date") or "")) != 8:
+                ts = d.get("timestamp") or d.get("release_timestamp")
+                d["upload_date"] = dt.datetime.utcfromtimestamp(ts).strftime("%Y%m%d") if ts else None
+                if not d["upload_date"]: d = None      # bloqueio parcial do YouTube: sem data, tenta depois
             if not d:
                 print(f"  sem acesso: {e['title'][:80]}", flush=True); continue   # não marca: tenta de novo na próxima
             titulo, desc = (d.get("title") or e.get("title") or "").strip(), (d.get("description") or "").strip()
