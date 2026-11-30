@@ -2156,20 +2156,71 @@ function arquivoPronto(nome,blob,codigo){
 }
 function carregarH2P(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');
  sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});}
+function carregarScript(src){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});}
+// a biblioteca de PDF vai junto com o painel (vendor/); o CDN fica só de reserva
+function carregarJsPDF(){if(window.jspdf)return Promise.resolve();
+ return carregarScript('vendor/jspdf.umd.min.js').catch(()=>carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));}
+// PDF de texto (jsPDF), montado a partir do HTML do documento: funciona com qualquer quantidade de itens,
+// no computador e no celular, e o texto fica selecionável.
+function blocosDoHTML(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const B=[];const lat=t=>String(t||'').replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[•·]/g,'·').replace(/\s+/g,' ').replace(/[^\x00-\xFF]/g,'').trim();
+ const BLOCO=/^(H1|H2|H3|H4|P|LI|DIV|ARTICLE|SECTION|HEADER|UL|OL|TABLE|TR)$/;
+ const temBlocoFilho=e=>[...e.children].some(c=>BLOCO.test(c.tagName));
+ (function anda(e,cab){
+  for(const c of e.children){
+   if(/^(STYLE|SCRIPT)$/.test(c.tagName))continue;
+   const emCab=cab||/(^|\s)(cap|cab)(\s|$)/.test(c.className||'');
+   if(c.tagName==='ARTICLE')B.push({k:'sep'});
+   if(BLOCO.test(c.tagName)&&temBlocoFilho(c)){anda(c,emCab);continue;}
+   const t=lat(c.textContent);if(!t)continue;
+   const cl=c.className||'';let k='p';
+   if(emCab)k=c.tagName==='H1'?'ch1':'cs';
+   else if(c.tagName==='H1')k='h1';else if(c.tagName==='H2')k='h2';else if(/^H[3-6]$/.test(c.tagName))k='h3';
+   else if(/meta/.test(cl))k='meta';else if(/lnk|lk/.test(cl)||/^https?:\/\/\S+$/.test(t))k='lnk';
+   B.push({k,t});
+  }
+ })(doc.body,false);
+ return B;
+}
 async function htmlParaPDF(html){
  const m=html.match(/<title>([^<]*)<\/title>/i);
- const nome=((m?m[1]:'documento').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim()||'documento')+'.pdf';
- const css=(html.match(/<style[\s\S]*?<\/style>/gi)||[]).join('');
- const corpo=(html.match(/<body[^>]*>([\s\S]*)<\/body>/i)||[0,html])[1];
+ const titulo=(m?m[1]:'documento').replace(/&mdash;/g,'—').replace(/&amp;/g,'&');
+ const nome=(titulo.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim()||'documento')+'.pdf';
  const aviso=document.createElement('div');aviso.textContent='Gerando o PDF…';
  aviso.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;background:#0070b0;color:#fff;padding:10px 18px;border-radius:999px;font:600 14px system-ui';
  document.body.appendChild(aviso);
  try{
-  await carregarH2P();
-  const box=document.createElement('div');box.style.cssText='width:780px;background:#fff;color:#1a2733';box.innerHTML=css+corpo;
-  const blob=await html2pdf().set({margin:[12,10,12,10],image:{type:'jpeg',quality:0.85},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#fff'},
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['article','.card','h2','h3']}}).from(box).outputPdf('blob');
-  baixarArquivo(nome,blob);
+  await carregarJsPDF();
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=15,LW=W-2*M,BASE=282;let y=M;
+  const ST={ch1:[18,'bold',[255,255,255],1.2],cs:[9.5,'normal',[230,240,248],1.35],h1:[16,'bold',[0,79,124],1.25],h2:[12.5,'bold',[0,112,176],1.3],
+            h3:[10.5,'bold',[29,39,51],1.3],p:[9.5,'normal',[29,39,51],1.4],meta:[8,'normal',[91,103,116],1.35],lnk:[7.5,'normal',[0,112,176],1.3]};
+  const B=blocosDoHTML(html);
+  // cabeçalho colorido
+  const cab=B.filter(b=>b.k==='ch1'||b.k==='cs');
+  if(cab.length){let hh=4;const linhas=cab.map(b=>{const[sz,fw]=ST[b.k];pdf.setFont('helvetica',fw);pdf.setFontSize(sz);const L=pdf.splitTextToSize(b.t,LW-10);hh+=L.length*sz*0.3528*ST[b.k][3]+1.5;return[b,L];});
+   pdf.setFillColor(0,96,140);pdf.roundedRect(M,y,LW,hh+5,3,3,'F');let yy=y+4;
+   for(const[b,L]of linhas){const[sz,fw,cor,lh]=ST[b.k];pdf.setFont('helvetica',fw);pdf.setFontSize(sz);pdf.setTextColor(...cor);yy+=1.5;for(const l of L){yy+=sz*0.3528*lh;pdf.text(l,M+5,yy-sz*0.3528*(lh-1));}}
+   y+=hh+12;}
+  for(let i=0;i<B.length;i++){const b=B[i];if(b.k==='ch1'||b.k==='cs')continue;
+   if(b.k==='sep'){y+=1.5;continue;}
+   const[sz,fw,cor,lh]=ST[b.k];const alt=sz*0.3528*lh;
+   pdf.setFont('helvetica',fw);pdf.setFontSize(sz);
+   const L=pdf.splitTextToSize(b.t,LW);
+   const precisa=L.length*alt+(b.k==='h2'?6:b.k==='h3'?12:0);   // título não fica sozinho no pé da página
+   if(y+precisa>BASE){pdf.addPage();y=M;}
+   if(b.k==='h2'){y+=3;}
+   pdf.setTextColor(...cor);
+   for(const l of L){if(y+alt>BASE){pdf.addPage();y=M;}
+    if(b.k==='lnk'&&/^https?:/.test(b.t)&&L.length===1)pdf.textWithLink(l,M,y,{url:b.t});else pdf.text(l,M,y);y+=alt;}
+   if(b.k==='h2'){pdf.setDrawColor(240,192,0);pdf.setLineWidth(.5);pdf.line(M,y-alt+1.6,M+LW,y-alt+1.6);y+=2;}
+   else if(b.k==='p'||b.k==='lnk')y+=1;
+  }
+  const n=pdf.getNumberOfPages();
+  for(let k=1;k<=n;k++){pdf.setPage(k);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(120,130,140);
+   pdf.text('Legado MP-AP · Assessoria de Comunicação do Ministério Público do Amapá',M,292);pdf.text(k+' / '+n,W-M,292,{align:'right'});}
+  baixarArquivo(nome,pdf.output('blob'));
  }catch(e){baixarArquivo(nome.replace(/\.pdf$/,'.html'),new Blob([html],{type:'text/html'}));}
  finally{aviso.remove();}
 }
