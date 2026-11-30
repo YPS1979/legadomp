@@ -768,7 +768,19 @@ body.dark .clipia-out a{color:#7db8e8}
   <button class="sfsrc" type="button" data-src="n" onclick="semSrc(this)">Notícias</button>
   <button id="sdbtn" type="button" onclick="togglePeriodo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> Período <span class="dct">0</span></button>
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
+  <button class="btn btn-ia" id="buscaIaBtn" type="button" hidden aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
  </div>
+ <section id="buscaIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o acervo" style="margin-top:12px;text-align:left">
+  <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nos vídeos do canal (com transcrição) e nas notícias do portal, e responde citando as fontes. Usa a sua conta Claude.</span></div>
+  <textarea id="buscaIaQ" rows="2" placeholder="Ex.: O que o MP-AP divulgou sobre violência contra a mulher em 2025?"></textarea>
+  <div class="clipia-acts">
+   <button class="btn" id="buscaIaGo" type="button">Perguntar</button>
+   <button class="btn ghost" id="buscaIaStop" type="button" hidden>Parar</button>
+   <span class="tag" id="buscaIaSt" role="status" aria-live="polite"></span>
+  </div>
+  <div class="clipia-sug" id="buscaIaSug"></div>
+  <div id="buscaIaOut" class="clipia-out" hidden></div>
+ </section>
  <div class="dpanel" id="dpanel" hidden>
   <div class="dgrp"><label class="dlab" for="dini">De</label><input type="date" id="dini" class="dinp"></div>
   <div class="dgrp"><label class="dlab" for="dfim">Até</label><input type="date" id="dfim" class="dinp"></div>
@@ -2324,6 +2336,96 @@ semSearch();
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
   $('clipIaBtn').hidden=false;}).catch(()=>{});}
+})();
+</script>
+<script>
+// ---- Buscar: Perguntar ao Claude sobre vídeos e notícias (capacidade "sample") ----
+(function(){
+ const $=id=>document.getElementById(id);
+ const V=window.__RAW||[], N=window.__NEWS||[];
+ const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const iso=d=>{const m=String(d||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(d||'').slice(0,10);};
+ const ITENS=[...V.map((v,i)=>({id:'v'+i,tipo:'video',titulo:v.t,data:iso(v.data),programa:v.prog||'',area:v.area||'',url:v.link,resumo:v.resumo||'',texto:v.txt||'',dur:v.dur||''})),
+              ...N.map((n,i)=>({id:'n'+i,tipo:'noticia',titulo:n.titulo,data:iso(n.data),programa:'',area:n.area||'',url:n.url,resumo:'',texto:n.txt||'',
+                fonte:n.fonte?'portal antigo mp.ap.gov.br':'portal mpap.mp.br'}))];
+ const POR_ID=Object.fromEntries(ITENS.map(o=>[o.id,o]));
+ const IDX=ITENS.map(o=>({o,t:fold(o.titulo),x:fold(o.texto.slice(0,20000)),p:fold(o.programa),a:fold(o.area)}));
+ const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
+ function filtrar(inp){
+  const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+  const tipo=String(inp.tipo||''),de=String(inp.de||''),ate=String(inp.ate||''),pr=fold(inp.programa),ar=fold(inp.area);
+  const out=[];
+  for(const e of IDX){const o=e.o;
+   if(tipo==='video'&&o.tipo!=='video')continue; if(tipo==='noticia'&&o.tipo!=='noticia')continue;
+   if(de&&o.data<de)continue; if(ate&&o.data>ate)continue; if(pr&&!e.p.includes(pr))continue; if(ar&&!e.a.includes(ar))continue;
+   let sc=termos.length?0:1; for(const w of termos){if(e.t.includes(w))sc+=4;if(e.x.includes(w))sc+=1;}
+   if(termos.length&&sc<Math.max(2,termos.length))continue; out.push([sc,o]);}
+  return out.sort((a,b)=>b[0]-a[0]||(b[1].data>a[1].data?1:-1));
+ }
+ function trecho(o,termos){const t=o.texto;if(!t)return o.resumo;const f=fold(t);let i=-1;
+  for(const w of termos){i=f.indexOf(w);if(i>=0)break;} i=Math.max(0,i-120);return (i?'…':'')+t.slice(i,i+300)+'…';}
+ function buscar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+  const r=filtrar(inp);const lim=Math.min(Math.max(Number(inp.limite)||12,1),25);
+  return {total_encontrado:r.length,itens:r.slice(0,lim).map(([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,
+   programa:o.programa||undefined,fonte:o.fonte,area:o.area,trecho:trecho(o,termos)}))};}
+ function ler(inp){const o=POR_ID[String(inp.id)];if(!o)throw new Error('id inexistente');
+  return {id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined,area:o.area,duracao:o.dur||undefined,
+   texto:(o.texto||o.resumo||'(sem transcrição)').slice(0,4000)};}
+ function contar(inp){const por=String(inp.por||'tipo');const k={};const r=filtrar(inp);
+  for(const [,o] of r){const v=por==='ano'?o.data.slice(0,4):por==='programa'?(o.programa||'(notícia)'):por==='area'?(o.area||'—'):o.tipo;k[v]=(k[v]||0)+1;}
+  return {total:r.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,30)};}
+ const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
+ const REGRAS=IDIOMA+' Você é o assistente de pesquisa do acervo de comunicação do Ministério Público do Amapá (MP-AP). '
+  +'O acervo tem '+V.length+' vídeos do canal @CanalMPAP no YouTube (com transcrição na maioria) e '+N.length+' notícias do portal do MP-AP (mpap.mp.br, desde 2013, e o portal antigo mp.ap.gov.br, 1998–2011). '
+  +'Use as ferramentas buscar_acervo (busca por palavras e filtros; tipo "video" ou "noticia"), ler_item (texto integral ou transcrição) e contar_acervo (totais por tipo, ano, programa ou área). '
+  +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar, com sinônimos. '
+  +'Responda de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no acervo. '
+  +'Cite cada vídeo ou notícia usado escrevendo [#id] logo após a informação (ex.: [#v12] ou [#n345]); não invente ids nem links. Não use tabelas.';
+ function st(t){$('buscaIaSt').textContent=t;}
+ const TOOLS=[
+  {name:'buscar_acervo',description:'Busca vídeos e notícias do MP-AP por palavras (título e texto/transcrição) e filtros opcionais. Devolve total_encontrado e até 25 itens {id,tipo,data,titulo,programa,fonte,area,trecho}, os mais relevantes primeiro.',
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},limite:{type:'number'}}},
+   execute:(inp)=>{st('Buscando: '+[inp.termos,inp.tipo&&inp.tipo!=='todos'?inp.tipo:'',inp.programa,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
+  {name:'ler_item',description:'Devolve o texto integral da notícia ou a transcrição do vídeo (até 4.000 caracteres) pelo id (ex.: "v12", "n345").',
+   inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+   execute:(inp)=>{st('Lendo '+inp.id+'…');return ler(inp);}},
+  {name:'contar_acervo',description:'Conta vídeos e notícias, com os mesmos filtros de buscar_acervo, agrupando por "tipo", "ano", "programa" ou "area".',
+   inputSchema:{type:'object',properties:{por:{type:'string',enum:['tipo','ano','programa','area']},termos:{type:'string'},tipo:{type:'string'},de:{type:'string'},ate:{type:'string'},programa:{type:'string'},area:{type:'string'}},required:['por']},
+   execute:(inp)=>{st('Contando por '+(inp.por||'tipo')+'…');return contar(inp);}}
+ ];
+ function render(text){const out=$('buscaIaOut');out.hidden=false;
+  let h=esc(text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\[#([vn]\d+)\]/g,(m,id)=>{const o=POR_ID[id];if(!o)return '';
+   const lab=esc((o.tipo==='video'?'vídeo':'notícia')+', '+o.data.split('-').reverse().join('/'));
+   return /^https:\/\//.test(o.url||'')?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener" title="'+esc(o.titulo)+'">['+lab+']</a>':'['+lab+']';});
+  out.innerHTML=h.split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');}
+ const MSG={not_granted:'Você não autorizou esta página a usar o Claude.',sampling_disabled:'O Claude não está disponível para esta conta.',
+  rate_limited:'Muitas perguntas seguidas ou limite de uso atingido. Tente de novo daqui a pouco.',session_expired:'Sua sessão expirou: entre de novo no claude.ai.',
+  refused:'O Claude não respondeu a essa pergunta. Tente reformular.',empty_completion:'Sem resposta. Tente perguntar de outro jeito.',
+  prompt_too_large:'A pesquisa ficou grande demais. Faça uma pergunta mais específica.'};
+ let ctl=null,sample=null,podeTools=false;
+ async function perguntar(){const q=$('buscaIaQ').value.trim();if(!q||!sample)return;
+  ctl=new AbortController();$('buscaIaGo').disabled=true;$('buscaIaStop').hidden=false;st('Pensando…');$('buscaIaOut').hidden=true;
+  const FIM='\n\nLembrete: responda somente em português do Brasil.';
+  let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
+  if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
+  else{input=REGRAS.replace(/Use as ferramentas.*?área\)\. /,'')+'\n\nItens encontrados para a pergunta (JSON):\n'+JSON.stringify(buscar({termos:q,limite:25}))+'\n\nPergunta: '+q+FIM;opts.cache=false;}
+  try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
+  catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('buscaIaOut').hidden=true;
+   if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
+   if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){$('buscaIaBtn').hidden=true;$('buscaIa').hidden=true;}}
+  finally{$('buscaIaGo').disabled=false;$('buscaIaStop').hidden=true;ctl=null;}}
+ const SUG=['O que o MP-AP divulgou sobre violência contra a mulher em 2025?','Quais episódios do Radar MP trataram de meio ambiente?','Resuma a atuação do MP-AP na educação segundo o portal','Quantos vídeos e notícias há por ano desde 2020?'];
+ $('buscaIaSug').innerHTML=SUG.map((t,i)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>').join('');
+ $('buscaIaSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('buscaIaQ').value=SUG[Number(b.dataset.i)];$('buscaIaQ').focus();});
+ $('buscaIaBtn').addEventListener('click',()=>{const p=$('buscaIa');p.hidden=!p.hidden;$('buscaIaBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){if(!$('buscaIaQ').value&&$('sq').value)$('buscaIaQ').value=$('sq').value;$('buscaIaQ').focus();}});
+ $('buscaIaGo').addEventListener('click',perguntar);
+ $('buscaIaStop').addEventListener('click',()=>ctl&&ctl.abort());
+ $('buscaIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
+ if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
+  try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
+  $('buscaIaBtn').hidden=false;}).catch(()=>{});}
 })();
 </script>
 </body></html>
