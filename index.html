@@ -928,7 +928,6 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
     <select id="cliparea" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:220px"></select>
     <select id="clipunid" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:230px"><option value="">Todas as unidades</option></select>
     <select id="clipmembro" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:210px"></select>
-    <label class="tag" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="clipfav"> só favoritos ★</label>
     <button class="btn btn-glass" id="clipLimpar" title="Limpar todos os filtros">Limpar</button>
     <label class="tag" style="display:flex;align-items:center;gap:5px">De <input id="clipini" type="date" style="padding:7px 9px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></label>
     <label class="tag" style="display:flex;align-items:center;gap:5px">Até <input id="clipfim" type="date" style="padding:7px 9px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></label>
@@ -1016,8 +1015,8 @@ body.dark .clipia-fechar{background:rgba(20,32,46,.8);color:#9ac6ea;border-color
     <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga. Ao abrir, a aba fica vazia: as matérias aparecem quando você digita uma palavra ou escolhe um filtro.</p>
     <ul class="man-list">
      <li><b>Formato</b> — o menu “Formato” separa as matérias escritas das reportagens em vídeo (G1/Rede Amazônica e canais de TV do Amapá); cada card mostra o selo NOTÍCIA ou VÍDEO.</li>
-     <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), unidade citada, membro citado, favoritos e período De/Até. Na imprensa, Corregedoria, Ouvidoria, Escola e GAECO só contam quando a matéria liga a unidade ao Ministério Público (evita confundir com a Corregedoria do CNJ ou a Ouvidoria do TJAP, por exemplo).</li>
-     <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria; o filtro <b>só favoritos</b> monta a seleção para um relatório. Fica salvo neste computador.</li>
+     <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), unidade citada, membro citado e período De/Até. Na imprensa, Corregedoria, Ouvidoria, Escola e GAECO só contam quando a matéria liga a unidade ao Ministério Público (evita confundir com a Corregedoria do CNJ ou a Ouvidoria do TJAP, por exemplo).</li>
+     <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria, para você reconhecê-la depois. Fica salvo neste computador.</li>
      <li><b>Resumo</b> — abre as frases-chave e os tópicos da matéria, calculados no próprio computador.</li>
      <li><b>Citados</b> — os membros do MP-AP mencionados na matéria aparecem sob o resumo.</li>
      <li><b>Repercutiu</b> — quando a matéria repercute uma notícia publicada antes no portal, o link para ela aparece no card.</li>
@@ -2113,7 +2112,7 @@ function salvarFav(){localStorage.setItem(LS_FAV,JSON.stringify([...clipFav]));}
 window.toggleFav=(btn,url)=>{
  if(clipFav.has(url)){clipFav.delete(url);btn.classList.remove('on');btn.title='Marcar como favorito';}
  else{clipFav.add(url);btn.classList.add('on');btn.title='Remover dos favoritos';}
- salvarFav(); if(el('clipfav').checked)renderClipping();
+ salvarFav();
 };
 let clipMes="";           // filtro vindo da linha do tempo (AAAA-MM)
 let clipFormato="";       // "", "noticia" ou "video"
@@ -2275,7 +2274,6 @@ function renderClipping(){
   el('clipDlRes').addEventListener('click',()=>baixarClip('res'));
   el('clipDlTxt').addEventListener('click',()=>baixarClip('txt'));
   el('clipBoletim').addEventListener('click',boletimPDF);
-  el('clipfav').addEventListener('change',renderClipping);
   const mcount={};CLIPPING.forEach(c=>(c.membros||[]).forEach(m=>mcount[m]=(mcount[m]||0)+1));
   const mArr=Object.entries(mcount).sort((a,b)=>b[1]-a[1]);
   el('clipmembro').innerHTML='<option value="">Todos os membros</option>'+mArr.map(([m,n])=>`<option value="${esc(m)}">${esc(m)} (${n})</option>`).join('');
@@ -2283,7 +2281,7 @@ function renderClipping(){
   el('clipunid').addEventListener('change',renderClipping);
   el('clipLimpar').addEventListener('click',()=>{
    ['clipq','clipfonte','clipano','cliparea','clipmembro','clipini','clipfim','clipunid'].forEach(i=>el(i).value='');
-   el('clipfav').checked=false; clipMes=''; clipFormato=''; marcaFmt(); renderClipping();
+   clipMes=''; clipFormato=''; marcaFmt(); renderClipping();
   });
   el('clipq').addEventListener('input',renderClipping);
   el('clipFmt').addEventListener('change',()=>{clipFormato=el('clipFmt').value;marcaFmt();renderClipping();});
@@ -2296,7 +2294,7 @@ function renderClipping(){
  }
  const q=norm(el('clipq').value.trim()), ano=sel.value, fonte=el('clipfonte').value;
  const ini=el('clipini').value, fim=el('clipfim').value, areaC=el('cliparea').value;
- const memb=el('clipmembro').value, soFav=el('clipfav').checked, unid=el('clipunid')?el('clipunid').value:'';
+ const memb=el('clipmembro').value, soFav=false, unid=el('clipunid')?el('clipunid').value:'';
  const ativo=!!(q||ano||fonte||ini||fim||areaC||memb||soFav||clipMes||clipFormato||unid);
  const its=!ativo?[]:CLIPPING.filter(c=>{
   if(unid && !unidadesDe(c).has(unid))return false;
