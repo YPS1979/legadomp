@@ -976,13 +976,13 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <div class="man-card">
      <div class="man-ic">📋</div>
      <h3>Clipping da imprensa</h3>
-     <p>O que <b>G1</b>, <b>Diário do Amapá</b>, <b>SelesNafes.com</b>, <b>A Gazeta do Amapá</b>, <b>Blog de Rocha</b>, <b>Portal Amazônia</b> e <b>Correio Amapaense</b>, e no plano nacional a <b>Agência Brasil</b>, o <b>Conjur</b> e o portal do <b>CNMP</b>, publicaram citando o MP-AP, com o texto da matéria e link para a fonte, além de matérias de 1997 a 2008 localizadas nos jornais digitalizados da <b>Hemeroteca Digital da Biblioteca Nacional</b>, com resumo e link para a página.</p>
+     <p>O que a imprensa publicou citando o MP-AP: os portais <b>G1</b> (inclusive os vídeos da Rede Amazônica), <b>Diário do Amapá</b>, <b>SelesNafes.com</b>, <b>A Gazeta do Amapá</b>, <b>Blog de Rocha</b>, <b>Portal Amazônia</b> e <b>Correio Amapaense</b>; as reportagens em vídeo dos canais de TV <b>NC TV Band Amapá</b>, <b>TV Equinócio</b> e <b>TV Diário Macapá</b> no YouTube; e, no plano nacional, a <b>Agência Brasil</b>, o <b>Conjur</b> e o portal do <b>CNMP</b>, com o texto da matéria e link para a fonte, além de matérias de 1997 a 2008 localizadas nos jornais digitalizados da <b>Hemeroteca Digital da Biblioteca Nacional</b>, com resumo e link para a página.</p>
     </div>
    </div>
 
    <div class="man-sec">
     <h3><span class="man-n">1</span> Início — o panorama</h3>
-    <p>Mostra o tamanho e o alcance do acervo: total de itens, anos de memória cobertos e horas de conteúdo. Abaixo, um cartão para cada repositório — <b>Canal YouTube</b>, <b>Notícias do portal do MP-AP</b> e <b>Clipping</b> — com quantidade, cobertura e período de cada um.</p>
+    <p>Mostra o tamanho e o alcance do acervo: total de itens, anos de memória cobertos e horas de conteúdo. Abaixo, o cartão <b>Atualização dos dados</b> (data e hora da última atualização com dados novos e o item mais recente de cada repositório) e um cartão para cada repositório — <b>Canal YouTube</b>, <b>Notícias do portal do MP-AP</b>, <b>Clipping</b> e <b>Linha do Tempo</b> — com quantidade, cobertura e período de cada um.</p>
    </div>
 
    <div class="man-sec">
@@ -992,7 +992,9 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
      <li><b>Fonte</b> — os botões Tudo, Vídeos e Notícias restringem o tipo de conteúdo.</li>
      <li><b>Período</b> — filtra por intervalo De/Até ou pela combinação de ano, mês e dia. Sem termo digitado, lista tudo o que saiu no período.</li>
      <li><b>Programa</b> — filtra por programa do canal (Jornal MP-AP, Informe MP, Radar MP, Saúde Cidadã e outros), com a contagem de episódios.</li>
-     <li><b>Limpar</b> — zera termo, fonte, período e programa de uma vez.</li>
+     <li><b>Limpar</b> — zera termo, fonte, período e programa de uma vez (e apaga a conversa com o Claude).</li>
+     <li><b>Exportar ▾</b> — menu com Resumos (.txt), Textos completos (.txt) e Boletim (PDF) de todos os itens encontrados.</li>
+     <li><b>✦ Perguntar ao Claude</b> — faça uma pergunta em linguagem comum; o Claude pesquisa nos vídeos e notícias e responde citando cada fonte com link.</li>
     </ul>
     <p class="man-tip"><b>No resultado:</b> o trecho onde o termo aparece vem destacado; <b>Resumo</b> revela as frases-chave e os tópicos, calculados no próprio computador; e os blocos <b>Vídeos relacionados no acervo</b> e <b>Clipping relacionado</b> ligam a notícia ao vídeo e às matérias da imprensa que trataram do mesmo fato.</p>
    </div>
@@ -1001,33 +1003,44 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <h3><span class="man-n">3</span> Clipping — o MP-AP na imprensa</h3>
     <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga.</p>
     <ul class="man-list">
-     <li><b>Linha do tempo</b> — o gráfico de barras mostra o volume de menções por mês. Clique numa barra para ver só aquele mês; clique de novo para soltar.</li>
      <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), membro citado, favoritos e período De/Até.</li>
      <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria; o filtro <b>só favoritos</b> monta a seleção para um relatório. Fica salvo neste computador.</li>
      <li><b>Resumo</b> — abre as frases-chave e os tópicos da matéria, calculados no próprio computador.</li>
      <li><b>Citados</b> — os membros do MP-AP mencionados na matéria aparecem sob o resumo.</li>
      <li><b>Repercutiu</b> — quando a matéria repercute uma notícia publicada antes no portal, o link para ela aparece no card.</li>
-     <li><b>Boletim em PDF</b> — gera um clipping formatado, agrupado por veículo, pronto para circular.</li>
      <li><b>Índice de citações</b> — tabela de quem foi citado, em quantas matérias e em quais veículos.</li>
-     <li><b>Downloads</b> — <b>Baixar resumos .txt</b> e <b>Baixar textos completos .txt</b>, sempre com todas as matérias do filtro atual.</li>
+     <li><b>Exportar ▾</b> — menu com Resumos (.txt), Textos completos (.txt) e Boletim (PDF, agrupado por veículo, pronto para circular), sempre com todas as matérias do filtro atual.</li>
+     <li><b>✦ Perguntar ao Claude</b> — o Claude pesquisa nas matérias (por palavra, período, veículo, área e membro) e responde citando cada matéria com link.</li>
     </ul>
+    <p class="man-tip"><b>Como as matérias entram:</b> a atualização diária (10h53, horário de Macapá) busca nos portais e no G1 as matérias que citam a instituição por um destes nomes: <i>Ministério Público do Amapá</i>, <i>Ministério Público do Estado do Amapá</i>, <i>MP-AP</i> (ou MPAP), <i>MP do AP</i> e <i>MP do Amapá</i>. Nos canais de TV do Amapá no YouTube, que só cobrem o estado, também valem <i>GAECO</i>, <i>MPE</i>/<i>Ministério Público Estadual</i>, <i>promotor(a) de justiça</i>, <i>promotoria</i>, <i>Procuradoria-Geral de Justiça</i> e os nomes dos membros do MP-AP — e o vídeo que só tem esses termos fica de fora se citar outro estado, o MPF ou o MPT. Cada matéria recebe a área de atuação (CNMP), os membros citados e a ligação com a notícia do portal que repercute.</p>
    </div>
 
    <div class="man-sec">
-    <h3><span class="man-n">4</span> Analytics — os números</h3>
+    <h3><span class="man-n">4</span> Linha do Tempo — a memória institucional</h3>
+    <p>Os marcos do MP-AP desde 1991, ano a ano: posses, eleições do PGJ, remoções e promoções, Corregedoria-Geral, concursos, inovação, reconhecimentos e os registros do Memorial — inclusive marcos de 1998 a 2011 tirados do portal antigo.</p>
     <ul class="man-list">
-     <li><b>Canal YouTube</b> — inscritos, visualizações, curtidas, engajamento médio, os 10 vídeos mais vistos, audiência por programa e vídeos por área de atuação.</li>
+     <li><b>Mostrar</b> — filtra por categoria; a régua de anos e décadas leva direto ao período.</li>
+     <li><b>Exportar ▾</b> — Marcos (.txt), Planilha (.csv) e Linha do tempo (PDF), respeitando a categoria escolhida.</li>
+     <li><b>✦ Perguntar ao Claude</b> — perguntas sobre a história do MP-AP, respondidas com os marcos citados e links.</li>
+    </ul>
+   </div>
+   <div class="man-sec">
+    <h3><span class="man-n">5</span> Analytics — os números</h3>
+    <ul class="man-list">
+     <li><b>Canal YouTube</b> — inscritos, visualizações, curtidas, engajamento médio, os 10 vídeos mais vistos, audiência por programa e vídeos por área de atuação. As visualizações se atualizam todo dia; curtidas, comentários e inscritos mostram a data da última medição.</li>
      <li><b>Portal do MP-AP</b> — produção editorial por área de atuação e por mês. O portal não divulga acessos por notícia, por isso esse dado não consta.</li>
      <li><b>Clipping</b> — volume de matérias, fontes, período, distribuição por área e por veículo, membros mais citados e a taxa de matérias que repercutem notícias do portal.</li>
+     <li><b>✦ Perguntar ao Claude</b> — o Claude calcula os indicadores pedidos (audiência por programa, produção por ano, veículos, membros citados) e responde com os números.</li>
     </ul>
    </div>
 
    <div class="man-sec">
-    <h3><span class="man-n">5</span> Levar o conteúdo para fora</h3>
-    <p>Nas abas Buscar e Clipping, dois botões geram arquivos de texto com <b>todos</b> os itens encontrados, não apenas os visíveis na tela:</p>
+    <h3><span class="man-n">6</span> Levar o conteúdo para fora</h3>
+    <p>Nas abas Buscar, Clipping e Linha do Tempo, o menu <b>Exportar ▾</b> gera arquivos com <b>todos</b> os itens encontrados, não apenas os visíveis na tela:</p>
     <ul class="man-list">
-     <li><b>Baixar resumos .txt</b> — título, data, área, link e tópicos de cada item. Para relatórios e levantamentos rápidos.</li>
-     <li><b>Baixar textos completos .txt</b> — a transcrição integral dos vídeos (com o tempo de cada fala) e o texto integral das matérias. Para citação literal e análise de conteúdo.</li>
+     <li><b>Resumos (.txt)</b> — título, data, área, link e tópicos de cada item. Para relatórios e levantamentos rápidos.</li>
+     <li><b>Textos completos (.txt)</b> — a transcrição integral dos vídeos (com o tempo de cada fala) e o texto integral das matérias. Para citação literal e análise de conteúdo.</li>
+     <li><b>Boletim (PDF)</b> — documento formatado, pronto para circular. Na Linha do Tempo há também a <b>Planilha (.csv)</b>, que abre no Excel.</li>
     </ul>
    </div>
 
@@ -1043,7 +1056,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
 
    <div class="man-foot">
     <p><b>Tema claro e escuro:</b> o botão redondo no canto superior direito alterna entre os modos; a preferência fica salva neste computador.</p>
-    <p><b>Como atualizar:</b> o arquivo é gerado pela ASCOM com o índice mais recente. Basta substituir o arquivo pela versão nova — nada precisa ser instalado. Alguns vídeos antigos não têm legenda no YouTube: constam com título, data e link, mas sem texto pesquisável.</p>
+    <p><b>Atualização automática:</b> todo dia às 10h53 (horário de Macapá) o painel recebe as matérias novas do clipping (portais, G1 e canais de TV), os vídeos novos do canal e as visualizações atualizadas; as notícias novas do portal entram pela coleta feita num computador no Brasil, porque o portal só aceita acessos do país. A data e a hora da última atualização com dados novos aparecem no cartão <b>Atualização dos dados</b>, na aba Início. <b>Perguntar ao Claude</b> funciona com o painel aberto no claude.ai pelo navegador do computador e usa a conta Claude de quem pergunta. Alguns vídeos antigos não têm legenda no YouTube: constam com título, data e link, mas sem texto pesquisável.</p>
     <div class="fbtns"><button class="btn ghost" onclick="printOut(this)">Imprimir / salvar em PDF</button></div>
    </div>
   </div>
@@ -2178,7 +2191,7 @@ function renderClipping(){
   const fnt={};CLIPPING.forEach(c=>{const f=c.veiculo||'G1';fnt[f]=(fnt[f]||0)+1;});
   const lista=Object.entries(fnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   if(el('clipsub'))el('clipsub').textContent='Fontes: '+(lista.length>1?lista.slice(0,-1).join(', ')+' e '+lista[lista.length-1]:lista[0]||'—')
-   +' · termos: "Ministério Público do Amapá", "Ministério Público do Estado do Amapá", "MP-AP", "MPAP", "MP do AP" e "MP do Amapá"';
+   +' · termos: "Ministério Público do Amapá", "Ministério Público do Estado do Amapá", "MP-AP", "MPAP", "MP do AP" e "MP do Amapá"; nos canais de TV do Amapá no YouTube também GAECO, MPE, promotor(a) de justiça, promotoria, Procuradoria-Geral de Justiça e nomes dos membros';
   if(el('clipHeroNums')){const an=CLIPPING.map(c=>(c.data||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)).sort();
    el('clipHeroNums').innerHTML=[[fmtN(CLIPPING.length),'matérias'],[lista.length,'fontes'],[an.length?an[0]+'–'+an[an.length-1]:'—','período']]
     .map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('');}
