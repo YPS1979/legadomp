@@ -2111,10 +2111,48 @@ window.printOut=btn=>{
 // --- downloads: no artefato do claude.ai usa a capacidade "downloads"; fora dele, link comum ---
 let DLCAP=null;
 (async()=>{try{if(window.claude&&window.claude.use)DLCAP=await window.claude.use("downloads");}catch(e){}})();
+const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 function baixarArquivo(nome,blob){
- if(DLCAP){DLCAP.save({filename:nome,data:blob}).catch(e=>{if(e&&e.code!=='declined')alert('Não foi possível baixar o arquivo ('+(e.code||'erro')+').');});return;}
+ if(DLCAP){DLCAP.save({filename:nome,data:blob}).catch(e=>{const c=e&&e.code;
+   if(c==='declined')return;
+   if(c==='rate_limited'){alert('Aguarde um instante e tente de novo.');return;}
+   arquivoPronto(nome,blob,c);});return;}
+ if(MOBILE){arquivoPronto(nome,blob);return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;
  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),6000);
+}
+// Reserva para o celular: quando o app não salva o arquivo direto, oferece compartilhar, abrir ou copiar.
+function arquivoPronto(nome,blob,codigo){
+ const velho=document.getElementById('dlPronto');if(velho)velho.remove();
+ const ehTexto=/\.(txt|csv|md|json|html)$/i.test(nome);
+ const tipo=blob.type||(/\.pdf$/i.test(nome)?'application/pdf':'text/plain');
+ const arq=(()=>{try{return new File([blob],nome,{type:tipo});}catch(_){return null;}})();
+ const podeShare=!!(arq&&navigator.canShare&&navigator.canShare({files:[arq]}));
+ const kb=Math.max(1,Math.round(blob.size/1024));
+ const w=document.createElement('div');w.id='dlPronto';
+ w.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(10,25,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px';
+ w.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="dlpT" style="background:#fff;color:#1d2733;border-radius:18px;max-width:460px;width:100%;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:14px/1.45 -apple-system,system-ui,sans-serif">'
+  +'<div id="dlpT" style="font-weight:700;font-size:15px;margin-bottom:4px">Arquivo pronto</div>'
+  +'<div style="color:#5b6774;margin-bottom:12px;word-break:break-all">'+esc(nome)+' · '+kb+' KB'
+  +(codigo==='host_unavailable'?'<br>Este app não salva arquivos direto: use uma das opções abaixo ou abra o painel no navegador.':'')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+  +(podeShare?'<button type="button" class="btn" data-a="share">Compartilhar / salvar</button>':'')
+  +'<button type="button" class="btn'+(podeShare?' ghost':'')+'" data-a="abrir">Abrir</button>'
+  +(ehTexto&&navigator.clipboard?'<button type="button" class="btn ghost" data-a="copiar">Copiar texto</button>':'')
+  +'<button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>'
+  +'<div id="dlpSt" style="color:#5b6774;font-size:12.5px;margin-top:8px" role="status"></div></div>';
+ document.body.appendChild(w);
+ const st=t=>{w.querySelector('#dlpSt').textContent=t;};
+ w.addEventListener('click',async ev=>{
+  if(ev.target===w){w.remove();return;}
+  const b=ev.target.closest('button[data-a]');if(!b)return;const ac=b.dataset.a;
+  if(ac==='fechar'){w.remove();return;}
+  if(ac==='share'){try{await navigator.share({files:[arq],title:nome});w.remove();}catch(e){if(!e||e.name!=='AbortError')st('Não deu para compartilhar aqui. Tente "Abrir".');}return;}
+  if(ac==='copiar'){try{await navigator.clipboard.writeText(await blob.text());st('Texto copiado. Cole no WhatsApp, e-mail ou bloco de notas.');}catch(_){st('Não deu para copiar aqui. Tente "Abrir".');}return;}
+  if(ac==='abrir'){const u=URL.createObjectURL(blob);const j=_abrirJanela?_abrirJanela(u,'_blank'):null;
+   if(!j){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+   st('Se o arquivo não abrir, use "Copiar texto" ou abra o painel no navegador do computador.');setTimeout(()=>URL.revokeObjectURL(u),120000);}
+ });
 }
 function carregarH2P(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');
  sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});}
@@ -2138,7 +2176,7 @@ async function htmlParaPDF(html){
 // no artefato não há janela nova para imprimir: o "documento" vira PDF para baixar
 const _abrirJanela=window.open.bind(window);
 window.open=function(url,...r){
- if((url===''||url==null)&&DLCAP){let buf='';return{document:{write(h){buf+=h},close(){}},focus(){},print(){htmlParaPDF(buf)},close(){}};}
+ if((url===''||url==null)&&(DLCAP||MOBILE)){let buf='';return{document:{write(h){buf+=h},close(){}},focus(){},print(){htmlParaPDF(buf)},close(){}};}
  if(url&&/^https?:/i.test(url)){   // link real: abre no app do YouTube/navegador também no celular e dentro do artefato
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
   document.body.appendChild(a);a.click();a.remove();return null;}
