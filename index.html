@@ -701,6 +701,25 @@ body.dark .clipia-out a{color:#7db8e8}
 [hidden]:not([hidden=until-found i]){display:none!important}
 /* barras de linha do tempo por mês (Clipping e Buscar): removidas */
 #cliptl,#stl{display:none!important}
+
+/* ---- Menu suspenso "Exportar" (Buscar e Clipping) ---- */
+.expmenu{position:relative;display:inline-block}
+.expmenu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:2px;padding:7px 14px;border-radius:10px;
+ font-weight:600;font-size:13.1px;color:#fff;background:linear-gradient(120deg,#007030 0%,#0070b0 100%);
+ border:1px solid rgba(255,255,255,.25);box-shadow:0 3px 10px rgba(0,80,60,.18),inset 0 1px 0 rgba(255,255,255,.25);user-select:none}
+.expmenu>summary::-webkit-details-marker{display:none}
+.expmenu>summary:hover{background:linear-gradient(120deg,#005c27 0%,#004f7c 100%)}
+.expmenu .expseta{margin-left:6px;font-size:11px;transition:transform .2s}
+.expmenu[open] .expseta{transform:rotate(180deg)}
+.expmenu-pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:240px;padding:6px;border-radius:12px;background:#fff;
+ border:1px solid rgba(0,0,0,.08);box-shadow:0 12px 32px rgba(0,40,60,.18);display:flex;flex-direction:column;gap:2px}
+.expitem{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:10px 12px;border:0;border-radius:8px;
+ background:none;text-align:left;font:inherit;font-size:13.5px;font-weight:600;color:#1d2733;cursor:pointer}
+.expitem span{font-size:11px;font-weight:700;color:#004f7c;background:#eef6fc;border-radius:6px;padding:2px 7px}
+.expitem:hover,.expitem:focus-visible{background:#f3f8fc;outline:none}
+body.dark .expmenu-pop{background:#16283a;border-color:rgba(255,255,255,.12)}
+body.dark .expitem{color:#e6edf3}body.dark .expitem:hover{background:rgba(255,255,255,.06)}
+body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
 </style></head><body>
 <button id="themeToggle" title="Alternar tema" aria-label="Alternar tema claro/escuro">
  <svg id="iconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -879,9 +898,11 @@ body.dark .clipia-out a{color:#7db8e8}
    </div>
    <div class="tag" id="clipinfo" style="margin-bottom:8px"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-    <button class="btn btn-glass" id="clipDlRes">Baixar resumos .txt</button>
-    <button class="btn btn-glass" id="clipDlTxt">Baixar textos completos .txt</button>
-    <button class="btn btn-glass" id="clipBoletim">Boletim em PDF</button>
+    <details class="expmenu"><summary><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Exportar <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">
+     <button class="expitem" type="button" role="menuitem" id="clipDlRes">Resumos <span>.txt</span></button>
+     <button class="expitem" type="button" role="menuitem" id="clipDlTxt">Textos completos <span>.txt</span></button>
+     <button class="expitem" type="button" role="menuitem" id="clipBoletim">Boletim <span>PDF</span></button>
+    </div></details>
     <button class="btn btn-ia" id="clipIaBtn" type="button" aria-expanded="false" aria-controls="clipIa">✦ Perguntar ao Claude</button>
    </div>
    <section id="clipIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o clipping">
@@ -1615,9 +1636,11 @@ function renderMais(refiltrar){
  el('sstats').innerHTML='<b>'+RES_ALL.length+'</b> '+RES_LABEL+(buscaMes?' · '+buscaMes.split('-').reverse().join('/'):'');
  const icoDl='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>';
  el('sdl').innerHTML=RES_ALL.length
-  ? '<button class="btn btn-glass" type="button" onclick="baixarResumos()">'+icoDl+'Baixar resumos .txt ('+RES_ALL.length+')</button>'
-   +' <button class="btn btn-glass" type="button" onclick="baixarIntegras()">'+icoDl+'Baixar textos completos .txt ('+RES_ALL.length+')</button>'
-   +' <button class="btn btn-glass" type="button" onclick="boletimBusca()">Boletim em PDF</button>'
+  ? '<details class="expmenu"><summary>'+icoDl+'Exportar ('+RES_ALL.length+') <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">'
+   +'<button class="expitem" type="button" role="menuitem" onclick="baixarResumos()">Resumos <span>.txt</span></button>'
+   +'<button class="expitem" type="button" role="menuitem" onclick="baixarIntegras()">Textos completos <span>.txt</span></button>'
+   +'<button class="expitem" type="button" role="menuitem" onclick="boletimBusca()">Boletim <span>PDF</span></button>'
+   +'</div></details>'
   : '';
  renderTLBusca();
 }
@@ -2541,5 +2564,11 @@ semSearch();
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}
   }).catch(()=>{});}
 })();
+</script>
+<script>
+// fecha o menu "Exportar" ao escolher uma opção ou clicar fora
+document.addEventListener('click',e=>{document.querySelectorAll('details.expmenu[open]').forEach(d=>{
+ if(!d.contains(e.target)||e.target.closest('.expitem'))d.removeAttribute('open');});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.expmenu[open]').forEach(d=>d.removeAttribute('open'));});
 </script>
 </body></html>
