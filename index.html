@@ -789,6 +789,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
   <button class="sfsrc" type="button" data-src="n" onclick="semSrc(this)">Notícias</button>
   <button id="sdbtn" type="button" onclick="togglePeriodo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> Período <span class="dct">0</span></button>
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
+  <select id="fmembB" class="selpill" title="Filtrar por membro do MP-AP citado"><option value="">Membro citado: todos</option></select>
   <button class="btn btn-ia" id="buscaIaBtn" type="button" aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
  </div>
  <section id="buscaIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o acervo" style="margin-top:12px;text-align:left">
@@ -997,6 +998,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
      <li><b>Fonte</b> — os botões Tudo, Vídeos e Notícias restringem o tipo de conteúdo.</li>
      <li><b>Período</b> — filtra por intervalo De/Até ou pela combinação de ano, mês e dia. Sem termo digitado, lista tudo o que saiu no período.</li>
      <li><b>Programa</b> — filtra por programa do canal (Jornal MP-AP, Informe MP, Radar MP, Saúde Cidadã e outros), com a contagem de episódios.</li>
+     <li><b>Membro citado</b> — mostra só os vídeos (pela transcrição) e as notícias (pelo texto integral) que citam o membro do MP-AP escolhido, com a contagem de itens de cada um. Combina com palavras, fonte, período e programa.</li>
      <li><b>Limpar</b> — zera termo, fonte, período e programa de uma vez (e apaga a conversa com o Claude).</li>
      <li><b>Exportar ▾</b> — menu com Resumos (.txt), Textos completos (.txt) e Boletim (PDF) de todos os itens encontrados.</li>
      <li><b>✦ Perguntar ao Claude</b> — faça uma pergunta em linguagem comum; o Claude pesquisa nos vídeos e notícias e responde citando cada fonte com link.</li>
@@ -1577,7 +1579,7 @@ window.limparBusca=()=>{
  semSrcCur='';
  document.querySelectorAll('.sfsrc').forEach(x=>x.classList.toggle('on',x.dataset.src===''));
  limparPeriodo(true);
- if(el('fprogB')){el('fprogB').value='';pcount();}
+ if(el('fprogB')){el('fprogB').value='';if(el('fmembB'))el('fmembB').value='';pcount();}
  semSearch();el('sq').focus();
 };
 // --- filtro de período (dia / mês / ano) ---
@@ -1599,14 +1601,39 @@ function fillProgramas(){
  el('fprogB').innerHTML='<option value="">Programa: todos</option>'
   +arr.map(([k,v])=>`<option value="${esc(k)}">${esc(k)} (${v})</option>`).join('');
 }
+// ---- filtro "Membro citado" (vídeos e notícias) ----
+let MEMB_PRONTO=false;
+// um nome por pessoa (junta grafias com e sem acento; fica a acentuada) e só nomes com nome e sobrenome
+const MEMB_F=(()=>{const m=new Map();(typeof MEMBROS!=='undefined'?MEMBROS:[]).forEach(n=>{const f=bfold(n);if(f.split(' ').length<2)return;
+ const ant=m.get(f);if(!ant||n.normalize('NFD').length>ant.normalize('NFD').length)m.set(f,n);});return [...m].map(([f,n])=>[n,f]);})();
+const MEMB_RX=MEMB_F.length?new RegExp('(?:^|[^a-z0-9])('+MEMB_F.map(x=>x[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-z0-9])','g'):null;
+const MEMB_DE=Object.fromEntries(MEMB_F.map(([n,f])=>[f,n]));
+function membrosDe(d){
+ if(d._memb)return d._memb;const set=new Set();
+ if(MEMB_RX){const f=bfold(((d.t||d.titulo||'')+' '+(d.txt||d.resumo||'')));MEMB_RX.lastIndex=0;let m;
+  while((m=MEMB_RX.exec(f))){set.add(MEMB_DE[m[1]]);MEMB_RX.lastIndex=m.index+m[0].length;}}
+ d._memb=set;return set;
+}
+function fillMembros(){
+ if(!el('fmembB'))return;const itens=[...DATA,...NEWS];let i=0;const c={};
+ (function lote(){const fim=Math.min(i+250,itens.length);
+  for(;i<fim;i++)membrosDe(itens[i]).forEach(m=>c[m]=(c[m]||0)+1);
+  if(i<itens.length){setTimeout(lote,0);return;}
+  const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));const v=el('fmembB').value;
+  el('fmembB').innerHTML='<option value="">Membro citado: todos</option>'+arr.map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('');
+  el('fmembB').value=v;MEMB_PRONTO=true;})();
+}
+function membOk(doc){const m=el('fmembB')?el('fmembB').value:'';return !m||membrosDe(doc.d).has(m);}
 function progOk(doc){
  const p=el('fprogB')?el('fprogB').value:'';
+ if(!membOk(doc))return false;
  if(!p)return true;
  return doc.k==='v'&&doc.d.prog===p;   // programa só existe em vídeo
 }
 function pcount(){
  const s=el('fprogB');if(!s)return;
  s.classList.toggle('has',!!s.value);
+ if(el('fmembB'))el('fmembB').classList.toggle('has',!!el('fmembB').value);
 }
 function periodoAtivo(){return {d:el('fdia').value,m:el('fmesB').value,a:el('fanoB').value,
  ini:el('dini').value,fim:el('dfim').value};}   // ini/fim no formato AAAA-MM-DD
@@ -1885,7 +1912,7 @@ function semSearch(){
   });
   itens.sort((a,b)=>key(b.doc.d)-key(a.doc.d));
   if(!itens.length){st.innerHTML='<b>0</b> item(ns)';out.innerHTML='<div class="sec empty">Nada encontrado com esses filtros.</div>';return;}
-  RES_ALL=itens;RES_BASE=itens.slice();buscaMes='';RES_HL=[];RES_LABEL='item(ns)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
+  RES_ALL=itens;RES_BASE=itens.slice();buscaMes='';RES_HL=[];RES_LABEL='item(ns)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'')+(el('fmembB')&&el('fmembB').value?' · cita '+esc(el('fmembB').value):'');
   renderMais();
   return;
  }
@@ -2332,7 +2359,8 @@ if(el('btnPasta'))el('btnPasta').addEventListener('click',async()=>{
 });
 
 build();applyCfg();applyTheme();renderReports();fillPeriodo();
-['fdia','fmesB','fanoB','dini','dfim','fprogB'].forEach(id=>el(id).addEventListener('change',()=>semSearch()));
+['fdia','fmesB','fanoB','dini','dfim','fprogB','fmembB'].forEach(id=>el(id).addEventListener('change',()=>semSearch()));
+setTimeout(()=>{try{fillMembros();}catch(e){console.error(e);}},1200);
 semSearch();
 </script></main></div></body></html>
 
@@ -2453,11 +2481,11 @@ semSearch();
  const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
  function filtrar(inp){
   const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
-  const tipo=String(inp.tipo||''),de=String(inp.de||''),ate=String(inp.ate||''),pr=fold(inp.programa),ar=fold(inp.area);
+  const tipo=String(inp.tipo||''),de=String(inp.de||''),ate=String(inp.ate||''),pr=fold(inp.programa),ar=fold(inp.area),mb=fold(inp.membro);
   const out=[];
   for(const e of IDX){const o=e.o;
    if(tipo==='video'&&o.tipo!=='video')continue; if(tipo==='noticia'&&o.tipo!=='noticia')continue;
-   if(de&&o.data<de)continue; if(ate&&o.data>ate)continue; if(pr&&!e.p.includes(pr))continue; if(ar&&!e.a.includes(ar))continue;
+   if(de&&o.data<de)continue; if(ate&&o.data>ate)continue; if(pr&&!e.p.includes(pr))continue; if(ar&&!e.a.includes(ar))continue; if(mb&&!e.t.includes(mb)&&!e.x.includes(mb))continue;
    let sc=termos.length?0:1; for(const w of termos){if(e.t.includes(w))sc+=4;if(e.x.includes(w))sc+=1;}
    if(termos.length&&sc<Math.max(2,termos.length))continue; out.push([sc,o]);}
   return out.sort((a,b)=>b[0]-a[0]||(b[1].data>a[1].data?1:-1));
@@ -2484,7 +2512,7 @@ semSearch();
  function st(t){$('buscaIaSt').textContent=t;}
  const TOOLS=[
   {name:'buscar_acervo',description:'Busca vídeos e notícias do MP-AP por palavras (título e texto/transcrição) e filtros opcionais. Devolve total_encontrado e até 25 itens {id,tipo,data,titulo,programa,fonte,area,trecho}, os mais relevantes primeiro.',
-   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},limite:{type:'number'}}},
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},membro:{type:'string',description:'nome de promotor(a) ou procurador(a) do MP-AP citado'},limite:{type:'number'}}},
    execute:(inp)=>{st('Buscando: '+[inp.termos,inp.tipo&&inp.tipo!=='todos'?inp.tipo:'',inp.programa,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
   {name:'ler_item',description:'Devolve o texto integral da notícia ou a transcrição do vídeo (até 4.000 caracteres) pelo id (ex.: "v12", "n345").',
    inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
