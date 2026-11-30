@@ -829,7 +829,12 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
    <div class="num" id="lnHeroNums"></div>
   </div>
  </section>
- <div id="lnIaBar" style="margin:0 0 10px"><button class="btn btn-ia" id="lnIaBtn" type="button" aria-expanded="false" aria-controls="lnIa">✦ Perguntar ao Claude</button></div>
+ <div id="lnIaBar" style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;z-index:60"><button class="btn btn-ia" id="lnIaBtn" type="button" aria-expanded="false" aria-controls="lnIa">✦ Perguntar ao Claude</button>
+  <details class="expmenu" id="lnExp"><summary><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Exportar <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">
+   <button class="expitem" type="button" role="menuitem" data-fmt="txt">Marcos <span>.txt</span></button>
+   <button class="expitem" type="button" role="menuitem" data-fmt="csv">Planilha <span>.csv</span></button>
+   <button class="expitem" type="button" role="menuitem" data-fmt="pdf">Linha do tempo <span>PDF</span></button>
+  </div></details></div>
  <section id="lnIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre a linha do tempo">
   <div class="clipia-top"><b>Perguntar ao Claude</b><span class="tag">O Claude pesquisa nos marcos da linha do tempo e responde citando cada marco. Usa a sua conta Claude.</span></div>
   <textarea id="lnIaQ" rows="2" placeholder="Ex.: Quem foram os procuradores-gerais de justiça do MP-AP e quando tomaram posse?"></textarea>
@@ -2663,6 +2668,38 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  $('lnIaQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))perguntar();});
  if(window.claude&&claude.use){claude.use('sample').then(async s=>{if(!s)return;sample=s;
   try{const l=await s.limits();podeTools=!!(l&&l.tools);}catch(_){podeTools=false;}}).catch(()=>{});}
+})();
+</script>
+<script>
+// ---- Linha do Tempo: exportar marcos (.txt, .csv, PDF), respeitando o filtro "Mostrar" ----
+(function(){
+ const L=(window.__LINHA&&window.__LINHA.marcos)||[];
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const dBR=d=>d.length===10?d.split('-').reverse().join('/'):d;
+ function filtroAtual(){try{const f=document.getElementById('linhaf');const sel=f&&f.contentDocument&&f.contentDocument.querySelector('.sel');return sel?sel.value:'';}catch(_){return '';}}
+ function marcos(){const t=filtroAtual();return L.filter(m=>!t||m.tipo===t).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);}
+ const hoje=()=>new Date().toLocaleDateString('pt-BR');
+ const sufixo=()=>{const t=filtroAtual();return t?'_'+t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').toLowerCase():'';};
+ const nomeData=()=>hoje().replace(/\//g,'-');
+ function txt(){const M=marcos();const t=filtroAtual();let out='LINHA DO TEMPO DO MP-AP'+(t?' — '+t:'')+'\nMinistério Público do Estado do Amapá · Assessoria de Comunicação\n'+M.length+' marcos · gerado em '+hoje()+'\n';
+  let ano='';for(const m of M){const a=m.data.slice(0,4);if(a!==ano){ano=a;out+='\n==== '+a+' ====\n';}
+   out+='\n• '+dBR(m.data)+' · '+m.tipo+'\n  '+m.titulo+(m.res?'\n  '+m.res:'')+(m.link?'\n  '+m.link:'')+'\n';}
+  baixarArquivo('linha_do_tempo'+sufixo()+'_'+nomeData()+'.txt',new Blob([out],{type:'text/plain;charset=utf-8'}));}
+ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const linhas=[['Data','Ano','Categoria','Título','Resumo','Link'].map(q).join(';')].concat(marcos().map(m=>[dBR(m.data),m.data.slice(0,4),m.tipo,m.titulo,m.res,m.link].map(q).join(';')));
+  baixarArquivo('linha_do_tempo'+sufixo()+'_'+nomeData()+'.csv',new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}));}
+ function pdf(){const M=marcos();const t=filtroAtual();let corpo='',ano='';
+  for(const m of M){const a=m.data.slice(0,4);if(a!==ano){ano=a;corpo+='<h2>'+esc(a)+'</h2>';}
+   corpo+='<article><div class="meta">'+esc(dBR(m.data))+' · <b>'+esc(m.tipo)+'</b></div><h3>'+esc(m.titulo)+'</h3>'+(m.res?'<p>'+esc(m.res)+'</p>':'')
+    +(/^https:\/\//.test(m.link||'')?'<p class="lk">'+esc(m.link)+'</p>':'')+'</article>';}
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Linha do tempo do MP-AP'+(t?' — '+esc(t):'')+' — '+hoje()+'</title><style>'
+   +'body{font-family:Arial,Helvetica,sans-serif;color:#1d2733;margin:24px}.cab{background:linear-gradient(120deg,#007030,#0070b0);color:#fff;padding:18px 20px;border-radius:10px 10px 0 0;margin-bottom:14px}'
+   +'.cab h1{margin:0 0 4px;font-size:22px}.cab h1 span{color:#f0c000}.cab div{font-size:12px;opacity:.92}h2{color:#004f7c;border-bottom:2px solid #f0c000;padding-bottom:3px;margin:18px 0 8px;font-size:17px}'
+   +'article{padding:6px 0 8px;border-bottom:1px solid #e3e9ef;page-break-inside:avoid}.meta{font-size:11px;color:#5b6774}h3{margin:2px 0 4px;font-size:14px}p{margin:2px 0;font-size:12px;line-height:1.45}.lk{color:#0070b0;font-size:10.5px;word-break:break-all}'
+   +'</style></head><body><div class="cab"><h1>Linha do tempo <span>do MP-AP</span></h1><div>'+(t?esc(t)+' · ':'')+M.length+' marcos · Assessoria de Comunicação do Ministério Público do Amapá · '+hoje()+'</div></div>'+corpo+'</body></html>';
+  const w=window.open('','_blank');if(w&&w.document){w.document.write(html);w.document.close();w.focus&&w.focus();setTimeout(()=>w.print(),300);}else htmlParaPDF(html);}
+ const box=document.getElementById('lnExp');if(!box)return;
+ box.addEventListener('click',e=>{const b=e.target.closest('.expitem');if(!b)return;({txt,csv,pdf})[b.dataset.fmt]();});
 })();
 </script>
 </body></html>
