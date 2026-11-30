@@ -790,6 +790,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
   <button id="sdbtn" type="button" onclick="togglePeriodo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> Período <span class="dct">0</span></button>
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
   <select id="fmembB" class="selpill" title="Filtrar por membro do MP-AP citado"><option value="">Membro citado: todos</option></select>
+  <select id="funidB" class="selpill" title="Filtrar por unidade do MP-AP citada"><option value="">Unidade citada: todas</option></select>
   <button class="btn btn-ia" id="buscaIaBtn" type="button" aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
  </div>
  <section id="buscaIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o acervo" style="margin-top:12px;text-align:left">
@@ -923,6 +924,7 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
     <select id="clipfonte" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></select>
     <select id="clipano" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit"></select>
     <select id="cliparea" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:220px"></select>
+    <select id="clipunid" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:230px"><option value="">Todas as unidades</option></select>
     <select id="clipmembro" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font:inherit;max-width:210px"></select>
     <label class="tag" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="clipfav"> só favoritos ★</label>
     <button class="btn btn-glass" id="clipLimpar" title="Limpar todos os filtros">Limpar</button>
@@ -993,12 +995,13 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
 
    <div class="man-sec">
     <h3><span class="man-n">2</span> Buscar — o coração do sistema</h3>
-    <p>Pesquisa <b>nos dois acervos ao mesmo tempo</b>, vídeos e notícias. Digite uma ou mais palavras: o resultado precisa conter todas elas, acentos são ignorados e a ordem não importa.</p>
+    <p>Pesquisa <b>nos dois acervos ao mesmo tempo</b>, vídeos e notícias. Digite uma ou mais palavras: o resultado precisa conter todas elas, acentos são ignorados e a ordem não importa. Ao abrir, a aba fica vazia: os resultados aparecem quando você digita algo ou escolhe um filtro.</p>
     <ul class="man-list">
      <li><b>Fonte</b> — os botões Tudo, Vídeos e Notícias restringem o tipo de conteúdo.</li>
      <li><b>Período</b> — filtra por intervalo De/Até ou pela combinação de ano, mês e dia. Sem termo digitado, lista tudo o que saiu no período.</li>
      <li><b>Programa</b> — filtra por programa do canal (Jornal MP-AP, Informe MP, Radar MP, Saúde Cidadã e outros), com a contagem de episódios.</li>
      <li><b>Membro citado</b> — mostra só os vídeos (pela transcrição) e as notícias (pelo texto integral) que citam o membro do MP-AP escolhido, com a contagem de itens de cada um. Combina com palavras, fonte, período e programa.</li>
+     <li><b>Unidade citada</b> — vídeos e notícias que citam uma unidade do MP-AP: administração superior (Procuradoria-Geral, Colégio de Procuradores, Conselho Superior, Corregedoria-Geral, Ouvidoria, GAECO, Escola), Centros de Apoio Operacional (CAO), Promotorias por tema e Promotorias por comarca. Reconhece as formas usuais do nome (ex.: “CAO-IJ” e “CAO da Infância”).</li>
      <li><b>Limpar</b> — zera termo, fonte, período e programa de uma vez (e apaga a conversa com o Claude).</li>
      <li><b>Exportar ▾</b> — menu com Resumos (.txt), Textos completos (.txt) e Boletim (PDF) de todos os itens encontrados.</li>
      <li><b>✦ Perguntar ao Claude</b> — faça uma pergunta em linguagem comum; o Claude pesquisa nos vídeos e notícias e responde citando cada fonte com link.</li>
@@ -1008,10 +1011,10 @@ body.dark .expitem span{background:rgba(120,180,230,.15);color:#9ac6ea}
 
    <div class="man-sec">
     <h3><span class="man-n">3</span> Clipping — o MP-AP na imprensa</h3>
-    <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga.</p>
+    <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga. Ao abrir, a aba fica vazia: as matérias aparecem quando você digita uma palavra ou escolhe um filtro.</p>
     <ul class="man-list">
      <li><b>Formato</b> — os botões Tudo, Notícias e Vídeos separam as matérias escritas das reportagens em vídeo (G1/Rede Amazônica e canais de TV do Amapá); cada card mostra o selo NOTÍCIA ou VÍDEO.</li>
-     <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), membro citado, favoritos e período De/Até.</li>
+     <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, ano, área de atuação (CNMP), unidade citada, membro citado, favoritos e período De/Até. Na imprensa, Corregedoria, Ouvidoria, Escola e GAECO só contam quando a matéria liga a unidade ao Ministério Público (evita confundir com a Corregedoria do CNJ ou a Ouvidoria do TJAP, por exemplo).</li>
      <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria; o filtro <b>só favoritos</b> monta a seleção para um relatório. Fica salvo neste computador.</li>
      <li><b>Resumo</b> — abre as frases-chave e os tópicos da matéria, calculados no próprio computador.</li>
      <li><b>Citados</b> — os membros do MP-AP mencionados na matéria aparecem sob o resumo.</li>
@@ -1579,7 +1582,7 @@ window.limparBusca=()=>{
  semSrcCur='';
  document.querySelectorAll('.sfsrc').forEach(x=>x.classList.toggle('on',x.dataset.src===''));
  limparPeriodo(true);
- if(el('fprogB')){el('fprogB').value='';if(el('fmembB'))el('fmembB').value='';pcount();}
+ if(el('fprogB')){el('fprogB').value='';if(el('fmembB'))el('fmembB').value='';if(el('funidB'))el('funidB').value='';pcount();}
  semSearch();el('sq').focus();
 };
 // --- filtro de período (dia / mês / ano) ---
@@ -1601,6 +1604,30 @@ function fillProgramas(){
  el('fprogB').innerHTML='<option value="">Programa: todos</option>'
   +arr.map(([k,v])=>`<option value="${esc(k)}">${esc(k)} (${v})</option>`).join('');
 }
+// ---- filtro "Unidade citada" (Buscar e Clipping): lista curada, reconhece as variações de nome ----
+const UNIDADES=[{"g": "Administração superior", "n": "Procuradoria-Geral de Justiça", "r": "procuradoria geral de justica|\\bpgj\\b"}, {"g": "Administração superior", "n": "Colégio de Procuradores de Justiça", "r": "colegio de procuradores|\\bcpj\\b"}, {"g": "Administração superior", "n": "Conselho Superior do MP (CSMP)", "r": "conselho superior do ministerio|\\bcsmp\\b"}, {"g": "Administração superior", "n": "Corregedoria-Geral", "r": "corregedoria"}, {"g": "Administração superior", "n": "Ouvidoria", "r": "ouvidoria"}, {"g": "Administração superior", "n": "GAECO", "r": "\\bgaeco\\b"}, {"g": "Administração superior", "n": "Escola Institucional (CEAF)", "r": "\\bceaf\\b|escola (superior|institucional) do ministerio|centro de estudos e aperfeicoamento"}, {"g": "Administração superior", "n": "Casa dos Conselhos", "r": "casa dos conselhos"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO da Infância e Juventude", "r": "\\bcao ?p?ij\\b|centro de apoio operacional.{0,30}infancia|\\bcao (da )?infancia"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO Eleitoral", "r": "\\bcao ?eleitoral|centro de apoio operacional eleitoral"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO da Educação", "r": "\\bcao ?edu|centro de apoio operacional.{0,30}educacao|\\bcao (da )?educacao"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO da Cidadania", "r": "\\bcao ?cid|centro de apoio operacional.{0,30}cidadania|\\bcao (da )?cidadania"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO da Saúde", "r": "\\bcao ?(da )?saude|centro de apoio operacional.{0,30}saude"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO do Meio Ambiente", "r": "\\bcao ?(amb|ambiental|do meio ambiente|meio ambiente)|centro de apoio operacional.{0,30}(meio ambiente|ambiental)"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO Criminal", "r": "\\bcao ?crim|centro de apoio operacional.{0,30}criminal"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO da Mulher", "r": "\\bcao ?(da )?mulher|centro de apoio operacional.{0,30}mulher"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO Tributário", "r": "\\bcao ?tribut|centro de apoio operacional.{0,30}tribut"}, {"g": "Centros de Apoio Operacional (CAO)", "n": "CAO do Patrimônio Público e Moralidade", "r": "\\bcao ?(moralidade|pp)\\b|centro de apoio operacional.{0,30}(patrimonio|moralidade)"}, {"g": "Promotorias por tema", "n": "Promotoria do Patrimônio Público", "r": "promotoria[s]?(?: de justica)?.{0,45}?patrimonio publico"}, {"g": "Promotorias por tema", "n": "Promotoria da Infância e Juventude", "r": "promotoria[s]?(?: de justica)?.{0,45}?infancia"}, {"g": "Promotorias por tema", "n": "Promotoria do Meio Ambiente e Urbanismo", "r": "promotoria[s]?(?: de justica)?.{0,45}?(meio ambiente|urbanismo|conflitos agrarios)"}, {"g": "Promotorias por tema", "n": "Promotoria da Saúde", "r": "promotoria[s]?(?: de justica)?.{0,45}?saude"}, {"g": "Promotorias por tema", "n": "Promotoria da Educação", "r": "promotoria[s]?(?: de justica)?.{0,45}?educacao"}, {"g": "Promotorias por tema", "n": "Promotoria da Mulher", "r": "promotoria[s]?(?: de justica)?.{0,45}?(mulher|violencia domestica)"}, {"g": "Promotorias por tema", "n": "Promotoria do Tribunal do Júri", "r": "promotoria[s]?(?: de justica)?.{0,45}?(tribunal do juri|\\bjuri\\b)"}, {"g": "Promotorias por tema", "n": "Promotoria de Execução Penal", "r": "promotoria[s]?(?: de justica)?.{0,45}?execuc(ao|oes) pena"}, {"g": "Promotorias por tema", "n": "Promotoria da Cidadania e Direitos Constitucionais", "r": "promotoria[s]?(?: de justica)?.{0,45}?(cidadania|direitos constitucionais)"}, {"g": "Promotorias por tema", "n": "Promotoria do Consumidor", "r": "promotoria[s]?(?: de justica)?.{0,45}?consumidor"}, {"g": "Promotorias por tema", "n": "Promotoria da Família", "r": "promotoria[s]?(?: de justica)?.{0,45}?familia"}, {"g": "Promotorias por tema", "n": "Promotoria de Investigações Cíveis", "r": "promotoria[s]?(?: de justica)?.{0,45}?investigac[a-z]* civ"}, {"g": "Promotorias por tema", "n": "Promotoria do Patrimônio Cultural", "r": "promotoria[s]?(?: de justica)?.{0,45}?patrimonio cultural"}, {"g": "Promotorias por tema", "n": "Promotoria Criminal", "r": "promotoria[s]?(?: de justica)?.{0,45}?criminal"}, {"g": "Promotorias por comarca", "n": "Promotoria de Santana", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) santana\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Laranjal do Jari", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) laranjal do jari\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Oiapoque", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) oiapoque\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Pedra Branca do Amapari", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) pedra branca do amapari\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Tartarugalzinho", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) tartarugalzinho\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Ferreira Gomes", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) ferreira gomes\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Porto Grande", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) porto grande\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Vitória do Jari", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) vitoria do jari\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Calçoene", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) calcoene\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Amapá", "r": "promotoria[s]?(?: de justica)?(?: da comarca)? de amapa\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Mazagão", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) mazagao\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Serra do Navio", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) serra do navio\\b"}, {"g": "Promotorias por comarca", "n": "Promotoria de Macapá", "r": "promotoria[s]?(?: de justica)?(?: [a-z]+){0,6}? (de|do) macapa\\b"}];
+UNIDADES.forEach(u=>u.rx=new RegExp('(?:^|[^a-z0-9])(?:'+u.r+')'));
+// na imprensa, Corregedoria, Ouvidoria e Escola podem ser de outro órgão (CNJ, TJAP...): exige o MP por perto
+const AMBIGUAS=new Set(['Corregedoria-Geral','Ouvidoria','Escola Institucional (CEAF)','GAECO']);
+UNIDADES.forEach(u=>{if(AMBIGUAS.has(u.n))u.rxImp=new RegExp('(?:^|[^a-z0-9])(?:'+u.r+')[a-z ]{0,50}?(?:ministerio publico|mp ap|mpap|mpe|mp do amapa)|(?:ministerio publico|mp ap|mpap|mpe)[a-z ]{0,40}?(?:'+u.r+')');});
+function unidadesDe(o){
+ if(o._unid)return o._unid;
+ const f=' '+bfold((o.t||o.titulo||'')+' '+(o.resumo||'')+' '+(o.txt||o.texto||''))+' ';
+ const imprensa=!!o.veiculo;
+ o._unid=new Set(UNIDADES.filter(u=>(imprensa&&u.rxImp?u.rxImp:u.rx).test(f)).map(u=>u.n));return o._unid;
+}
+function opcoesUnidades(cont,rotulo){
+ const grupos={};UNIDADES.forEach(u=>{if(cont[u.n])(grupos[u.g]=grupos[u.g]||[]).push(u.n);});
+ return '<option value="">'+rotulo+'</option>'+Object.entries(grupos).map(([g,ns])=>'<optgroup label="'+esc(g)+'">'
+  +ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+' ('+cont[n]+')</option>').join('')+'</optgroup>').join('');
+}
+function fillUnidades(){
+ const passo=(itens,cb)=>{let i=0;const c={};(function lote(){const fim=Math.min(i+200,itens.length);
+  for(;i<fim;i++)unidadesDe(itens[i]).forEach(n=>c[n]=(c[n]||0)+1);if(i<itens.length){setTimeout(lote,0);return;}cb(c);})();};
+ passo([...DATA,...NEWS],c=>{const s=el('funidB');if(!s)return;const v=s.value;s.innerHTML=opcoesUnidades(c,'Unidade citada: todas');s.value=v;
+  passo(CLIPPING,c2=>{const s2=el('clipunid');if(!s2)return;const v2=s2.value;s2.innerHTML=opcoesUnidades(c2,'Todas as unidades');s2.value=v2;});});
+}
+function unidOk(doc){const u=el('funidB')?el('funidB').value:'';return !u||unidadesDe(doc.d).has(u);}
 // ---- filtro "Membro citado" (vídeos e notícias) ----
 let MEMB_PRONTO=false;
 // um nome por pessoa (junta grafias com e sem acento; fica a acentuada) e só nomes com nome e sobrenome
@@ -1626,7 +1653,7 @@ function fillMembros(){
 function membOk(doc){const m=el('fmembB')?el('fmembB').value:'';return !m||membrosDe(doc.d).has(m);}
 function progOk(doc){
  const p=el('fprogB')?el('fprogB').value:'';
- if(!membOk(doc))return false;
+ if(!membOk(doc)||!unidOk(doc))return false;
  if(!p)return true;
  return doc.k==='v'&&doc.d.prog===p;   // programa só existe em vídeo
 }
@@ -1634,6 +1661,7 @@ function pcount(){
  const s=el('fprogB');if(!s)return;
  s.classList.toggle('has',!!s.value);
  if(el('fmembB'))el('fmembB').classList.toggle('has',!!el('fmembB').value);
+ if(el('funidB'))el('funidB').classList.toggle('has',!!el('funidB').value);
 }
 function periodoAtivo(){return {d:el('fdia').value,m:el('fmesB').value,a:el('fanoB').value,
  ini:el('dini').value,fim:el('dfim').value};}   // ini/fim no formato AAAA-MM-DD
@@ -1899,7 +1927,10 @@ function semSearch(){
  const idx=semIndex();
  const qf=bfold(qRaw);
  const words=[...new Set(qf.split(' ').filter(w=>w.length>1))];
- // só período, sem termo: lista tudo do período (mais recente primeiro)
+ // nada digitado e nenhum filtro: não mostra resultados
+ const algumFiltro=temPeriodo||progSel||semSrcCur||(el('fmembB')&&el('fmembB').value)||(el('funidB')&&el('funidB').value);
+ if(!words.length&&!algumFiltro){st.innerHTML='';out.innerHTML='<div class="sec empty">Digite uma palavra ou escolha um filtro — Vídeos, Notícias, Período, Programa, Membro citado ou Unidade citada — para ver os resultados.</div>';return;}
+ // só filtros, sem termo: lista tudo o que passa nos filtros (mais recente primeiro)
  if(!words.length){
   const vist=new Set(),itens=[];
   idx.docs.forEach(doc=>{
@@ -1912,7 +1943,7 @@ function semSearch(){
   });
   itens.sort((a,b)=>key(b.doc.d)-key(a.doc.d));
   if(!itens.length){st.innerHTML='<b>0</b> item(ns)';out.innerHTML='<div class="sec empty">Nada encontrado com esses filtros.</div>';return;}
-  RES_ALL=itens;RES_BASE=itens.slice();buscaMes='';RES_HL=[];RES_LABEL='item(ns)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'')+(el('fmembB')&&el('fmembB').value?' · cita '+esc(el('fmembB').value):'');
+  RES_ALL=itens;RES_BASE=itens.slice();buscaMes='';RES_HL=[];RES_LABEL='item(ns)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'')+(el('fmembB')&&el('fmembB').value?' · cita '+esc(el('fmembB').value):'')+(el('funidB')&&el('funidB').value?' · '+esc(el('funidB').value):'');
   renderMais();
   return;
  }
@@ -2243,8 +2274,9 @@ function renderClipping(){
   const mArr=Object.entries(mcount).sort((a,b)=>b[1]-a[1]);
   el('clipmembro').innerHTML='<option value="">Todos os membros</option>'+mArr.map(([m,n])=>`<option value="${esc(m)}">${esc(m)} (${n})</option>`).join('');
   el('clipmembro').addEventListener('change',renderClipping);
+  el('clipunid').addEventListener('change',renderClipping);
   el('clipLimpar').addEventListener('click',()=>{
-   ['clipq','clipfonte','clipano','cliparea','clipmembro','clipini','clipfim'].forEach(i=>el(i).value='');
+   ['clipq','clipfonte','clipano','cliparea','clipmembro','clipini','clipfim','clipunid'].forEach(i=>el(i).value='');
    el('clipfav').checked=false; clipMes=''; clipFormato=''; marcaFmt(); renderClipping();
   });
   el('clipq').addEventListener('input',renderClipping);
@@ -2258,8 +2290,10 @@ function renderClipping(){
  }
  const q=norm(el('clipq').value.trim()), ano=sel.value, fonte=el('clipfonte').value;
  const ini=el('clipini').value, fim=el('clipfim').value, areaC=el('cliparea').value;
- const memb=el('clipmembro').value, soFav=el('clipfav').checked;
- const its=CLIPPING.filter(c=>{
+ const memb=el('clipmembro').value, soFav=el('clipfav').checked, unid=el('clipunid')?el('clipunid').value:'';
+ const ativo=!!(q||ano||fonte||ini||fim||areaC||memb||soFav||clipMes||clipFormato||unid);
+ const its=!ativo?[]:CLIPPING.filter(c=>{
+  if(unid && !unidadesDe(c).has(unid))return false;
   if(ano && (c.data||'').slice(0,4)!==ano)return false;
   if(clipMes && (c.data||'').slice(0,7)!==clipMes)return false;
   if(memb && !(c.membros||[]).includes(memb))return false;
@@ -2272,7 +2306,7 @@ function renderClipping(){
   if(q && !norm(c.titulo+' '+(c.resumo||'')+' '+(c.texto||'')).includes(q))return false;
   return true;
  });
- window.__clipVis=its; window.__clipQ=q;
+ window.__clipVis=its; window.__clipQ=q; window.__clipAtivo=ativo;
  renderTimeline(clipMes?CLIPPING.filter(c=>{
    if(ano && (c.data||'').slice(0,4)!==ano)return false;
     if(memb && !(c.membros||[]).includes(memb))return false;
@@ -2283,7 +2317,7 @@ function renderClipping(){
    if(q && !norm(c.titulo+' '+(c.resumo||'')+' '+(c.texto||'')).includes(q))return false;
    return true;}):its);
  const per=(ini||fim)?` · período ${ini?fmtBR(ini):'…'} a ${fim?fmtBR(fim):'…'}`:'';
- el('clipinfo').textContent=`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${ano?' em '+ano:''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}`;
+ el('clipinfo').textContent=!ativo?'':`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${ano?' em '+ano:''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}`;
  CLIP_N=Math.min(CLIP_PAG,its.length);
  renderClipLista(its.slice(0,CLIP_N),q);
  renderClipMais(its,q);
@@ -2302,7 +2336,7 @@ window.clipMais=()=>{
  CLIP_N=ate; renderClipMais(its,window.__clipQ||'');
 };
 function marcaFmt(){el('clipFmt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===clipFormato));}
-function renderClipLista(its,q){ el('cliplist').innerHTML=cardsClip(its,q)||'<div class="tag">Nenhuma notícia encontrada.</div>'; }
+function renderClipLista(its,q){ el('cliplist').innerHTML=cardsClip(its,q)||(window.__clipAtivo===false?'<div class="sec empty">Digite uma palavra ou escolha um filtro — formato, fonte, ano, área, unidade, membro, período ou favoritos — para ver as matérias.</div>':'<div class="tag">Nenhuma notícia encontrada.</div>'); }
 function cardsClip(its,q){
  return its.map(c=>{
   const logo=logoOf(c);
@@ -2359,8 +2393,9 @@ if(el('btnPasta'))el('btnPasta').addEventListener('click',async()=>{
 });
 
 build();applyCfg();applyTheme();renderReports();fillPeriodo();
-['fdia','fmesB','fanoB','dini','dfim','fprogB','fmembB'].forEach(id=>el(id).addEventListener('change',()=>semSearch()));
+['fdia','fmesB','fanoB','dini','dfim','fprogB','fmembB','funidB'].forEach(id=>el(id).addEventListener('change',()=>semSearch()));
 setTimeout(()=>{try{fillMembros();}catch(e){console.error(e);}},1200);
+setTimeout(()=>{try{fillUnidades();}catch(e){console.error(e);}},1600);
 semSearch();
 </script></main></div></body></html>
 
