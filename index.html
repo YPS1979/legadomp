@@ -802,6 +802,19 @@ body.dark .stom.positivo{background:rgba(60,170,110,.2);color:#9fe0bb}body.dark 
   <select id="fprogB" class="selpill" title="Filtrar por programa do canal"><option value="">Programa: todos</option></select>
   <select id="fmembB" class="selpill" title="Filtrar por membro do MP-AP citado"><option value="">Membro citado: todos</option></select>
   <select id="funidB" class="selpill" title="Filtrar por unidade do MP-AP citada"><option value="">Unidade citada: todas</option></select>
+ </div>
+ <div class="dpanel" id="dpanel" hidden>
+  <div class="dgrp"><label class="dlab" for="dini">De</label><input type="date" id="dini" class="dinp"></div>
+  <div class="dgrp"><label class="dlab" for="dfim">Até</label><input type="date" id="dfim" class="dinp"></div>
+  <span class="dsep">ou</span>
+  <select id="fdia"><option value="">Dia: todos</option></select>
+  <select id="fmesB"><option value="">Mês: todos</option></select>
+  <select id="fanoB"><option value="">Ano: todos</option></select>
+  <button class="btn ghost" type="button" onclick="limparPeriodo()">Limpar período</button>
+  <div class="hint" style="width:100%;margin-top:2px">Informe um intervalo em <b>De/Até</b>, ou escolha ano, mês e/ou dia. Sem termo de busca, lista tudo o que foi publicado no período.</div>
+ </div>
+ <div style="text-align:center;margin-top:8px"><span class="stats" id="sstats"></span></div>
+ <div id="sdl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;position:relative;z-index:40"><span id="sdlm"></span>
   <button class="btn btn-ia" id="buscaIaBtn" type="button" aria-expanded="false" aria-controls="buscaIa">✦ Perguntar ao Claude</button>
  </div>
  <section id="buscaIa" class="clipia" hidden aria-label="Perguntar ao Claude sobre o acervo" style="margin-top:12px;text-align:left">
@@ -816,18 +829,6 @@ body.dark .stom.positivo{background:rgba(60,170,110,.2);color:#9fe0bb}body.dark 
   <div class="clipia-sug" id="buscaIaSug"></div>
   <div id="buscaIaOut" class="clipia-out" hidden></div>
  </section>
- <div class="dpanel" id="dpanel" hidden>
-  <div class="dgrp"><label class="dlab" for="dini">De</label><input type="date" id="dini" class="dinp"></div>
-  <div class="dgrp"><label class="dlab" for="dfim">Até</label><input type="date" id="dfim" class="dinp"></div>
-  <span class="dsep">ou</span>
-  <select id="fdia"><option value="">Dia: todos</option></select>
-  <select id="fmesB"><option value="">Mês: todos</option></select>
-  <select id="fanoB"><option value="">Ano: todos</option></select>
-  <button class="btn ghost" type="button" onclick="limparPeriodo()">Limpar período</button>
-  <div class="hint" style="width:100%;margin-top:2px">Informe um intervalo em <b>De/Até</b>, ou escolha ano, mês e/ou dia. Sem termo de busca, lista tudo o que foi publicado no período.</div>
- </div>
- <div style="text-align:center;margin-top:8px"><span class="stats" id="sstats"></span></div>
- <div id="sdl" style="text-align:center;margin:8px 0 2px"></div>
  <div id="stl" class="cliptl" style="display:none"></div>
  <div id="sres"></div>
  <div id="smore" style="text-align:center;margin:6px 0 10px"></div>
@@ -1051,7 +1052,7 @@ body.dark .stom.positivo{background:rgba(60,170,110,.2);color:#9fe0bb}body.dark 
      <li><b>Membro citado</b> — mostra só os vídeos (pela transcrição) e as notícias (pelo texto integral) que citam o membro do MP-AP escolhido, com a contagem de itens de cada um. Combina com palavras, fonte, período e programa.</li>
      <li><b>Unidade citada</b> — vídeos e notícias que citam uma unidade do MP-AP: administração superior (Procuradoria-Geral, Colégio de Procuradores, Conselho Superior, Corregedoria-Geral, Ouvidoria, GAECO, Escola), Centros de Apoio Operacional (CAO), Promotorias por tema e Promotorias por comarca. Reconhece as formas usuais do nome (ex.: “CAO-IJ” e “CAO da Infância”).</li>
      <li><b>Limpar</b> — zera de uma vez palavras, tipo, período, programa, membro e unidade (e apaga a conversa com o Claude).</li>
-     <li><b>Exportar ▾</b> — menu com Resumos (.txt), Textos completos (.txt) e Boletim (PDF) de todos os itens encontrados.</li>
+     <li><b>Exportar ▾</b> — fica sempre visível, ao lado do Perguntar ao Claude; o menu gera Resumos (.txt), Textos completos (.txt) e Boletim (PDF) com todos os itens encontrados (o número entre parênteses mostra quantos).</li>
      <li><b>✦ Perguntar ao Claude</b> — faça uma pergunta em linguagem comum; o Claude pesquisa nos vídeos e notícias (por palavra, tipo, período, programa e membro) e responde citando cada fonte com link. O botão <b>Limpar</b> do quadro apaga a conversa e <b>Recolher ▴</b> fecha o quadro.</li>
     </ul>
     <p class="man-tip"><b>No resultado:</b> o trecho onde o termo aparece vem destacado; <b>Resumo</b> revela as frases-chave e os tópicos, calculados no próprio computador; e os blocos <b>Vídeos relacionados no acervo</b> e <b>Clipping relacionado</b> ligam a notícia ao vídeo e às matérias da imprensa que trataram do mesmo fato.</p>
@@ -1790,15 +1791,19 @@ function renderMais(refiltrar){
   : (RES_ALL.length>PAG?'<div class="hint">Todos os '+RES_ALL.length+' resultados foram exibidos.</div>':'');
  el('sstats').innerHTML='<b>'+RES_ALL.length+'</b> '+RES_LABEL+(buscaMes?' · '+buscaMes.split('-').reverse().join('/'):'');
  const icoDl='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>';
- el('sdl').innerHTML=RES_ALL.length
-  ? '<details class="expmenu"><summary>'+icoDl+'Exportar ('+RES_ALL.length+') <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">'
+ el('sdlm').innerHTML=menuExpBusca(RES_ALL.length);
+ renderTLBusca();
+}
+function menuExpBusca(n){
+ const icoDl='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>';
+ return '<details class="expmenu"><summary>'+icoDl+'Exportar'+(n?' ('+n+')':'')+' <span class="expseta" aria-hidden="true">▾</span></summary><div class="expmenu-pop" role="menu">'
    +'<button class="expitem" type="button" role="menuitem" onclick="baixarResumos()">Resumos <span>.txt</span></button>'
    +'<button class="expitem" type="button" role="menuitem" onclick="baixarIntegras()">Textos completos <span>.txt</span></button>'
    +'<button class="expitem" type="button" role="menuitem" onclick="boletimBusca()">Boletim <span>PDF</span></button>'
-   +'</div></details>'
-  : '';
- renderTLBusca();
+   +'</div></details>';
 }
+window.menuExpBusca=menuExpBusca;
+try{el('sdlm').innerHTML=menuExpBusca(0);}catch(_){}
 let buscaMes="";
 window.filtrarMesBusca=(k)=>{
  buscaMes=(buscaMes===k?"":k);
@@ -1828,7 +1833,7 @@ function renderTLBusca(){
  }).join('');
 }
 window.boletimBusca=()=>{
- if(!RES_ALL.length){alert('Faça uma pesquisa primeiro.');return;}
+ if(!RES_ALL.length){alert('Faça uma pesquisa ou escolha um filtro para exportar.');return;}
  const hoje=new Date().toLocaleDateString('pt-BR');
  const termo=(el('sq').value||'').trim();
  const grupos={'Vídeos do canal':[], 'Notícias do portal':[]};
@@ -1869,7 +1874,7 @@ window.boletimBusca=()=>{
 window.renderMais=renderMais;
 // --- baixar os resumos de todos os resultados da pesquisa (arquivo .txt) ---
 window.baixarResumos=()=>{
- if(!RES_ALL.length)return;
+ if(!RES_ALL.length){alert('Faça uma pesquisa ou escolha um filtro para exportar.');return;}
  const btn=el('sdl').querySelector('button');
  const orig=btn?btn.innerHTML:'';
  if(btn){btn.disabled=true;btn.textContent='Gerando…';}
@@ -1915,7 +1920,7 @@ window.baixarResumos=()=>{
 };
 // --- baixar os TEXTOS COMPLETOS (transcrição do vídeo / notícia na íntegra) ---
 window.baixarIntegras=()=>{
- if(!RES_ALL.length)return;
+ if(!RES_ALL.length){alert('Faça uma pesquisa ou escolha um filtro para exportar.');return;}
  const btns=el('sdl').querySelectorAll('button');
  const btn=btns[1], orig=btn?btn.innerHTML:'';
  if(btn){btn.disabled=true;btn.textContent='Gerando…';}
@@ -1975,7 +1980,7 @@ function semSearch(){
  const temPeriodo=!!periodoLabel();
  pcount();
  const progSel=el('fprogB')?el('fprogB').value:'';
- RES_ALL=[];RES_BASE=[];buscaMes='';RES_HL=[];RES_N=0;more.innerHTML='';el('sdl').innerHTML='';if(el('stl'))el('stl').style.display='none';
+ RES_ALL=[];RES_BASE=[];buscaMes='';RES_HL=[];RES_N=0;more.innerHTML='';el('sdlm').innerHTML=menuExpBusca(0);if(el('stl'))el('stl').style.display='none';
  el('bwrap2').classList.remove('center');el('bhero2').style.display='none';
  const idx=semIndex();
  const qf=bfold(qRaw);
