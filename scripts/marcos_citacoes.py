@@ -13,6 +13,7 @@ import os, re, sys, json, html, unicodedata, collections
 BASE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(BASE)
 sys.path.insert(0, BASE)
 import atualizar as A
+import membros_canon as MC
 
 ARQ = os.path.join(ROOT, "linha-do-tempo.html")
 fold = lambda t: unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
@@ -29,6 +30,8 @@ def main():
             f = fold(m)
             if len(f.split()) >= 2 and (f not in nomes or len(unicodedata.normalize("NFD", m)) > len(unicodedata.normalize("NFD", nomes[f]))):
                 nomes[f] = m
+    for m in MC.ALIAS:                       # variantes também casam, e viram o nome canônico
+        nomes.setdefault(fold(m), m)
     # aceita até 3 nomes do meio entre o primeiro e o último ("Ivana Lúcia Franco Cei" = "Ivana Cei")
     chave = {}
     for f, n in nomes.items():
@@ -53,7 +56,7 @@ def main():
         t = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", x.group(1))) for x in (tit, res) if x)
         if lk: t += " " + textos.get(html.unescape(lk.group(1)), "")
         f = " " + fold(t) + " "
-        ms = sorted(achar(f))
+        ms = sorted({MC.canon(x) for x in achar(f)})
         us = [u["nome"] for u in U if u["rx"].search(f)]
         cont_m.update(ms); cont_u.update(us)
         e = lambda v: html.escape("|".join(v), quote=True)

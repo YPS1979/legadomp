@@ -23,6 +23,7 @@ DADOS = os.path.join(ROOT, "dados")
 INDEX = os.path.join(ROOT, "index.html")
 sys.path.insert(0, BASE)
 from taxonomia_build import build_taxo, fold
+import membros_canon as MC
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36"
 CHANNEL_ID = "UCoNpV7Rtra7sTZCp6cX8J7g"   # @CanalMPAP
@@ -279,7 +280,7 @@ def enriquecer_clipping(itens, membros, news):
         area, _ = classifica((c["titulo"] + " ") * 2 + c["resumo"] + " " + c["texto"][:6000])
         if area: c["area"] = area
         blob = c["titulo"] + " " + (c["texto"] or c["resumo"])
-        cit = [m for m in membros if m in blob]
+        cit = MC.canon_lista([m for m in membros if m in blob])
         if cit: c["membros"] = cit[:8]
         tk, dc = tok(c["titulo"]), pdata(c["data"])
         if len(tk) >= 3 and dc:
@@ -408,7 +409,7 @@ def main():
         ult = {}
         for c in clip: ult[c["veiculo"]] = max(ult.get(c["veiculo"], ""), c.get("data", ""))
         def desde(v): return (dt.date.fromisoformat(ult[v]) - dt.timedelta(days=FOLGA_DIAS)).isoformat()
-        membros = sorted({m for c in clip for m in c.get("membros", [])}, key=len, reverse=True)
+        membros = sorted({m for c in clip for m in c.get("membros", [])} | set(MC.ALIAS), key=len, reverse=True)
         novos = coletar_g1(desde("G1"), vistos)
         print(f"  G1 desde {desde('G1')}: +{len(novos)}")
         for veiculo, api in WP:
