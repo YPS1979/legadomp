@@ -11,6 +11,7 @@
 import json, sys, datetime as dt
 from urllib.parse import unquote
 import atualizar as A
+import titulos_slug as T
 
 
 def chave(url):
@@ -23,12 +24,15 @@ def main():
     D = A.carregar()
     news, clip = D["__NEWS"], D["__CLIPPING"]
     vistos = {chave(n["url"]) for n in news}
+    voc = T.vocabulario(news + clip)
 
     add = []
     for n in novas:
         if not n.get("titulo") or not n.get("txt") or chave(n["url"]) in vistos: continue
         vistos.add(chave(n["url"]))
-        item = {"titulo": A.limpa(n["titulo"]), "url": n["url"], "data": n.get("data", ""),
+        tit = A.limpa(n["titulo"])
+        if T.GENERICO.match(tit): tit = T.titulo_do_slug(n["url"], voc)   # página sem título próprio
+        item = {"titulo": tit, "url": n["url"], "data": n.get("data", ""),
                 "txt": A.limpa(n["txt"]), "cat": n.get("cat", "")}
         for k in ("fonte", "data_aprox"):
             if n.get(k): item[k] = n[k]
