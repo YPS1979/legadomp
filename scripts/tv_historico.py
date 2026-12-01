@@ -97,7 +97,7 @@ def main():
             if termo and len(ud) == 8:
                 pr["achados"].append({"url": f"https://www.youtube.com/watch?v={e['id']}", "titulo": titulo,
                     "resumo": (desc or titulo)[:280], "texto": desc or titulo, "data": f"{ud[:4]}-{ud[4:6]}-{ud[6:]}",
-                    "veiculo": veiculo, "secao": [], "tipo": "Vídeo (YouTube)",
+                    "veiculo": veiculo, "secao": [], "tipo": "Vídeo",
                     "thumb": f"https://i.ytimg.com/vi/{e['id']}/mqdefault.jpg", "termo": termo})
                 print(f"  + {pr['achados'][-1]['data']} · {veiculo} · {termo} · {titulo[:80]}", flush=True)
                 pr["tentados"][e["id"]] = "ok"

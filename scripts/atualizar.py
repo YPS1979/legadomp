@@ -236,7 +236,7 @@ def coletar_youtube_canais(vistos, membros=()):
             if not termo: continue
             novos.append({"url": url, "titulo": titulo, "resumo": (desc or titulo)[:280], "texto": desc or titulo,
                           "data": re.search(r"<published>(.*?)<", e).group(1)[:10], "veiculo": veiculo,
-                          "secao": [], "tipo": "Vídeo (YouTube)", "thumb": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
+                          "secao": [], "tipo": "Vídeo", "thumb": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
                           "termo": termo})
             n += 1
         print(f"  {veiculo} (YouTube): +{n}")
