@@ -1063,7 +1063,7 @@ body.dark .stom.positivo{background:rgba(60,170,110,.2);color:#9fe0bb}body.dark 
     <p>Reúne as matérias dos veículos monitorados que citam o Ministério Público do Amapá, da mais recente para a mais antiga. Ao abrir, a aba fica vazia: as matérias aparecem quando você digita uma palavra ou escolhe um filtro.</p>
     <ul class="man-list">
      <li><b>Formato</b> — o menu suspenso escolhe “Formato: todos”, “Só notícias” ou “Só vídeos” (reportagens do G1/Rede Amazônica e dos canais de TV do Amapá); cada card mostra o selo NOTÍCIA ou VÍDEO.</li>
-     <li><b>Tom</b> — o menu “Tom” mostra só as matérias positivas, neutras ou negativas <b>para a imagem do MP-AP</b> (não para o assunto: um crime grave em que o MP-AP obtém a condenação é positivo). Cada card traz o selo do tom; passe o mouse sobre ele para ver a justificativa. A classificação é feita pelo Claude, da matéria mais recente para a mais antiga; as que ainda não foram classificadas aparecem em “Ainda sem classificação”.</li>
+     <li><b>Tom</b> — o menu “Tom” mostra só as matérias positivas, neutras ou negativas <b>para a imagem do MP-AP</b> (não para o assunto: um crime grave em que o MP-AP obtém a condenação é positivo). Cada card traz o selo do tom; passe o mouse sobre ele para ver a justificativa. Todas as matérias do acervo foram classificadas pelo Claude; as que chegam na atualização diária recebem o tom no mesmo dia (enquanto isso, aparecem em “Ainda sem classificação”, opção que só surge quando há alguma).</li>
      <li><b>Filtros</b> — palavra (busca dentro do texto da matéria), fonte, área de atuação (CNMP), unidade citada, membro citado e <b>Período</b> (botão que abre o intervalo De/Até ou a combinação de ano, mês e dia, igual ao Buscar). Na imprensa, Corregedoria, Ouvidoria, Escola e GAECO só contam quando a matéria liga a unidade ao Ministério Público (evita confundir com a Corregedoria do CNJ ou a Ouvidoria do TJAP, por exemplo).</li>
      <li><b>Favoritos ★</b> — a estrela ao lado do título marca a matéria, para você reconhecê-la depois. Fica salvo neste computador.</li>
      <li><b>Resumo</b> — abre as frases-chave e os tópicos da matéria, calculados no próprio computador.</li>
@@ -2446,7 +2446,7 @@ function renderClipping(){
   el('clipTom').addEventListener('change',()=>{clipTom=el('clipTom').value;marcaFmt();renderClipping();});
   {const k={};CLIPPING.forEach(c=>{const t=c.tom||'sem';k[t]=(k[t]||0)+1;});const o=el('clipTom').options;
    const lab={positivo:'Positivo',neutro:'Neutro',negativo:'Negativo',sem:'Ainda sem classificação'};
-   for(const op of o){if(op.value)op.textContent=lab[op.value]+' ('+fmtN(k[op.value]||0)+')';}}
+   for(const op of o){if(op.value){op.textContent=lab[op.value]+' ('+fmtN(k[op.value]||0)+')';if(op.value==='sem')op.hidden=!k.sem;}}}
   {const nv=CLIPPING.filter(c=>fmtClip(c)==='video').length;const o=el('clipFmt').options;
    o[1].textContent='Só notícias ('+fmtN(CLIPPING.length-nv)+')';o[2].textContent='Só vídeos ('+fmtN(nv)+')';}
   sel.addEventListener('change',renderClipping);
@@ -2618,7 +2618,7 @@ semSearch();
  const anos=C.map(c=>(c.data||'').slice(0,4)).filter(Boolean).sort();
  const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta, as matérias ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
  const REGRAS=IDIOMA+' Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
-  +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP (notícias escritas e reportagens em vídeo; filtre com formato). Cada matéria classificada tem um tom em relação ao MP-AP (positivo, neutro ou negativo; filtre e conte com tom; parte do acervo antigo ainda está sem classificação, diga isso quando contar por tom), de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
+  +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP (notícias escritas e reportagens em vídeo; filtre com formato). Cada matéria classificada tem um tom em relação ao MP-AP (positivo, neutro ou negativo; filtre e conte com tom; matérias recém-chegadas podem estar momentaneamente sem classificação), de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
   +'Use as ferramentas buscar_materias (busca por palavras e filtros), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
   +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
   +'Responda em português do Brasil, de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no clipping. '
