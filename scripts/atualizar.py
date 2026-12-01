@@ -303,7 +303,7 @@ def after_dash(t):
     return ""
 
 def categorize(title):
-    """(prog, tema, sub, resumo) — mesma regra de build_full.py."""
+    """(prog, tema, sub, resumo) do vídeo."""
     u = title.upper()
     if "RETRANSMISS" in u:
         if "RADAR MP" in u or "PODCAST" in u:
