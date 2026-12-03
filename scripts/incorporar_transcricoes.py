@@ -11,6 +11,7 @@ não tentar de novo.
 import glob, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atualizar as A
+from transcrever_whisper import limpar, SEM_FALA
 
 PASTA = os.path.join(A.ROOT, "entrada", "transcricoes")
 
@@ -25,7 +26,10 @@ def main():
     for p in arqs:
         vid = os.path.basename(p)[:-4]
         txt = open(p, encoding="utf-8").read().strip()
-        if txt == "__SEM_FALA__": continue
+        if txt == SEM_FALA: continue
+        txt = limpar(txt)                       # tira frases inventadas pelo Whisper em trechos de música
+        if not txt:
+            open(p, "w", encoding="utf-8").write(SEM_FALA + "\n"); continue
         x = por_id.get(vid)
         if x is not None and not (x.get("txt") or "").strip():
             x["txt"] = txt; n += 1

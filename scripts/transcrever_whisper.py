@@ -58,8 +58,18 @@ def transcritor():
     return f
 
 
+# frases que o Whisper "inventa" em trechos só com música (vêm das legendas com que foi treinado)
+ALUCINACOES = re.compile(r"(?i)legendas? (?:adriana zanotto|pela comunidade amara\.org)|\bE aí\b[.!?,]?|"
+                         r"\bMúsica\b[.!?]?|A CIDADE NO BRASIL|se inscreva no canal|inscreva-se no canal|"
+                         r"obrigad[oa] por assistir")
+NAO_LATINO = re.compile(r"\S*[^\x00-\u024F\u2000-\u206F\s]\S*")   # palavras com letras de outros alfabetos
+MIN_FALA = 80
+
+
 def limpar(t):
-    t = re.sub(r"\s+", " ", t).strip()
+    t = NAO_LATINO.sub(" ", ALUCINACOES.sub(" ", t))
+    t = re.sub(r"\s+", " ", t).strip(" .,")
+    if len(t) < MIN_FALA: return ""
     # alucinação típica do Whisper em trechos de música: a mesma frase repetida em sequência
     t = re.sub(r"((?:\S+\s+){0,12}?\S+[.!?]?)(?:\s+\1){2,}", r"\1", t)
     return t
@@ -103,7 +113,7 @@ def main():
                 txt = limpar(tr(baixar_audio(vid, tmp)))
             except Exception as e:
                 print(f"  erro: {str(e)[:200]}", flush=True); continue
-        if len(txt) < 40: txt = SEM_FALA
+        if not txt: txt = SEM_FALA
         open(os.path.join(SAIDA, vid + ".txt"), "w", encoding="utf-8").write(txt + "\n")
         novos += 1
         print(f"  {'sem fala' if txt == SEM_FALA else f'{len(txt)} caracteres'} em {time.time()-t0:.0f}s", flush=True)
