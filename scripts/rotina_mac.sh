@@ -34,6 +34,12 @@ json.dump(novo, open(dest, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"entrada/noticias_novas.json: {len(todas)} notícias")
 PY
 
+# transcrição dos vídeos novos sem legenda (só depois de rodar uma vez o transcrever_mac.sh)
+if [ -x "$PASTA/whisper-env/bin/python" ]; then
+  PATH="$PASTA/whisper-env/bin:$PATH" "$PASTA/whisper-env/bin/python" scripts/transcrever_whisper.py --limite 5 \
+    || echo "falha na transcrição (segue sem ela)"
+fi
+
 git add entrada/noticias_novas.json
 if git diff --cached --quiet; then echo "nada novo para enviar"; exit 0; fi
 git -c user.name="Rotina Mac" -c user.email="rotina-mac@users.noreply.github.com" \
