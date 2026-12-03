@@ -170,7 +170,7 @@ def coletar_wp(veiculo, api, desde, vistos):
                 break
             if not posts: break
             for p in posts:
-                link = p.get("link") or ""
+                link = (p.get("link") or "").replace("agazetadoamapa.com.br/amapa/", "agazetadoamapa.com.br/")  # a API devolve /amapa/, que dá 404
                 if not link or link in vistos or link in novos: continue
                 titulo = TAG_RE.sub("", p.get("title", {}).get("rendered", ""))
                 resumo = TAG_RE.sub("", p.get("excerpt", {}).get("rendered", "")).replace("&hellip;", "…").strip()
