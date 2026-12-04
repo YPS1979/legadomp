@@ -1878,7 +1878,7 @@ function semSearch(){
   if(semSrcCur&&doc.k!==semSrcCur)return;
   if(!progOk(doc))return;
   if(!dataOk(doc.d.data))return;
-  if(!doc.fs){doc.fs=' '+doc.f;doc.fts=' '+doc.ft;}
+  if(!doc.fs){doc.fs=' '+doc.f+' ';doc.fts=' '+doc.ft;}
   for(const v of variantes){
    if(!v.words.every(w=>doc.fs.includes(' '+w)))continue;
    if(!v.frases.every(x=>doc.fs.includes(' '+x)))continue;
@@ -1913,12 +1913,16 @@ const SIGLAS={
  ceaf:['centro de estudos e aperfeicoamento funcional'],
  eca:['estatuto da crianca e do adolescente'],
  caomulher:['centro de apoio operacional da mulher','cao da mulher'],
- nupia:['nucleo permanente de incentivo a autocomposicao']
+ nupia:['nucleo permanente de incentivo a autocomposicao'],
+ caosaude:['centro de apoio operacional da saude','centro de apoio operacional de saude','centro de apoio operacional a saude','centro de apoio da saude','cao da saude','cao saude'],
+ caomeioambiente:['centro de apoio operacional do meio ambiente','centro de apoio operacional de meio ambiente','centro de apoio operacional ao meio ambiente','centro de apoio do meio ambiente','cao do meio ambiente','cao meio ambiente','cao ma','caoma']
 };
+SIGLAS.caoma=SIGLAS.caomeioambiente;
 const SIGLA_NOME={caoij:'Centro de Apoio Operacional da Infância e Juventude',gaeco:'Grupo de Atuação Especial de Combate ao Crime Organizado',
  pgj:'Procurador(a)/Procuradoria-Geral de Justiça',csmp:'Conselho Superior do MP',cpj:'Colégio de Procuradores',cnmp:'Conselho Nacional do MP',
  ceaf:'Centro de Estudos e Aperfeiçoamento Funcional',eca:'Estatuto da Criança e do Adolescente',caomulher:'Centro de Apoio Operacional da Mulher',
- nupia:'Núcleo Permanente de Incentivo à Autocomposição'};
+ nupia:'Núcleo Permanente de Incentivo à Autocomposição',caosaude:'Centro de Apoio Operacional da Saúde',
+ caomeioambiente:'Centro de Apoio Operacional do Meio Ambiente',caoma:'Centro de Apoio Operacional do Meio Ambiente'};
 // variantes da consulta: {words, frases (precisam aparecer juntas), frase (para destacar e achar o minuto), sigla}
 function buscaVariantes(qRaw,words,qf){
  const hif=(norm(qRaw).match(/[a-z0-9]+(?:-[a-z0-9]+)+/g)||[]).map(h=>h.split('-'));
@@ -1926,7 +1930,7 @@ function buscaVariantes(qRaw,words,qf){
  if(hif.length){const j=hif.map(h=>h.join(''));let q2=qf;hif.forEach((h,i)=>{q2=q2.replace(h.join(' '),j[i]);});
   vs.push({words:q2.split(' ').filter(w=>w.length>1),frases:[],frase:q2});}
  const junto=qf.replace(/ /g,'');
- if(SIGLAS[junto])SIGLAS[junto].forEach((x,i)=>vs.push({words:x.split(' ').filter(w=>w.length>1),frases:[x],frase:x,sigla:i?null:SIGLA_NOME[junto]}));
+ if(SIGLAS[junto])SIGLAS[junto].forEach((x,i)=>vs.push({words:x.split(' ').filter(w=>w.length>1),frases:[x+' '],frase:x,sigla:i?null:SIGLA_NOME[junto]}));
  return vs;
 }
 const fraseRe=hl=>{const w=(hl||[]).filter(Boolean);if(!w.length)return null;
@@ -2273,16 +2277,27 @@ function baixarClip(modo){
   baixarArquivo((modo==='res'?'clipping_resumos_':'clipping_textos_')+hoje.replace(/\//g,'-')+'.txt',blob);
 }
 const G1LOGO='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#fff"/><text x="50" y="72" font-family="Helvetica,Arial,sans-serif" font-size="62" font-weight="bold" fill="#c4170c" text-anchor="middle">g1</text></svg>');
-const trechoClip=(c,q)=>{
- if(!q)return '';
- const tx=c.texto||''; const i=norm(tx).indexOf(q);
+// busca do Clipping: mesma lógica da aba Buscar (início de palavra, hífen junto, siglas por extenso)
+function clipBusca(qRaw){
+ const qf=bfold(qRaw||'');const words=[...new Set(qf.split(' ').filter(w=>w.length>1))];if(!words.length)return null;
+ const vs=buscaVariantes(qRaw,words,qf);
+ return {vs,hl:[...new Set(vs.flatMap(v=>v.words))].sort((a,b)=>b.length-a.length),sigla:(vs.find(v=>v.sigla)||{}).sigla||''};
+}
+function clipCasa(c,B){
+ if(!c._fs)c._fs=' '+bfold(c.titulo+' '+(c.resumo||'')+' '+(c.texto||''))+' ';
+ for(const v of B.vs)if(v.words.every(w=>c._fs.includes(' '+w))&&v.frases.every(x=>c._fs.includes(' '+x)))return v;
+ return null;
+}
+const trechoClip=(c,B)=>{ // trecho do texto com o termo, quando ele não está no título nem no resumo
+ if(!B)return '';
+ const v=clipCasa(c,B);if(!v)return '';
+ const fr=v.frase.split(' ').filter(Boolean);
+ if(posTermo(norm(c.titulo+' '+(c.resumo||'')),fr,v.words)>=0&&v.words.every(w=>(' '+bfold(c.titulo+' '+(c.resumo||''))).includes(' '+w)))return '';
+ const tx=c.texto||''; const i=posTermo(norm(tx),fr,v.words);
  if(i<0)return '';
- if(norm(c.titulo+' '+(c.resumo||'')).includes(q))return '';
- const a=Math.max(0,i-90), b=Math.min(tx.length,i+q.length+140);
+ const a=Math.max(0,i-90), b=Math.min(tx.length,i+v.frase.length+140);
  const pre=a>0?'…':'', pos=b<tx.length?'…':'';
- const seg=esc(tx.slice(a,b));
- const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
- return `<div class="tag" style="margin-top:5px;font-style:italic">${pre}${seg.replace(re,'<mark>$1</mark>')}${pos}</div>`;
+ return `<div class="tag" style="margin-top:5px;font-style:italic">${pre}${marcar(tx.slice(a,b),B.hl)}${pos}</div>`;
 };
 // selo de jornal impresso (Hemeroteca): iniciais em serifa sobre papel envelhecido
 const seloJornal=c=>{
@@ -2342,7 +2357,7 @@ function renderClipping(){
   el('clipini').addEventListener('change',renderClipping);
   el('clipfim').addEventListener('change',renderClipping);
  }
- const q=norm(el('clipq').value.trim()), ano=sel.value, fonte=el('clipfonte').value;
+ const q=el('clipq').value.trim(), B=clipBusca(q), ano=sel.value, fonte=el('clipfonte').value;
  const ini=el('clipini').value, fim=el('clipfim').value, areaC=el('cliparea').value;
  const mesP=el('clipmes').value, diaP=el('clipdia').value, faixa=!!(ini||fim);
  {const nP=faixa?[ini,fim].filter(Boolean).length:[ano,mesP,diaP].filter(Boolean).length;const b=el('cdbtn');b.classList.toggle('on',nP>0);
@@ -2365,10 +2380,13 @@ function renderClipping(){
   if(fim && (c.data||'')>fim)return false;
   if(areaC && c.area!==areaC)return false;
   if(fonte && (c.veiculo||'G1')!==fonte)return false;
-  if(q && !norm(c.titulo+' '+(c.resumo||'')+' '+(c.texto||'')).includes(q))return false;
+  if(B && !clipCasa(c,B))return false;
   return true;
  });
- window.__clipVis=its; window.__clipQ=q; window.__clipAtivo=ativo;
+ // com busca por palavras: matérias com a expressão exata (ou a sigla por extenso) primeiro, mantendo a ordem por data
+ if(B&&B.vs[0].words.length>1||B&&B.vs.length>1){const ph=c=>{const v=clipCasa(c,B);return v&&(v.frases.length||c._fs.includes(' '+v.frase+' '))?1:0;};
+  its.forEach((c,i)=>{c._ord=i;c._ph=ph(c);});its.sort((a,b)=>(b._ph-a._ph)||(a._ord-b._ord));}
+ window.__clipVis=its; window.__clipQ=B; window.__clipAtivo=ativo;
  renderTimeline(clipMes?CLIPPING.filter(c=>{
    if(ano && (c.data||'').slice(0,4)!==ano)return false;
     if(memb && !(c.membros||[]).includes(memb))return false;
@@ -2377,13 +2395,13 @@ function renderClipping(){
    if(soFav && !clipFav.has(c.url))return false;
    if(fonte && (c.veiculo||'G1')!==fonte)return false;
    if(areaC && c.area!==areaC)return false;
-   if(q && !norm(c.titulo+' '+(c.resumo||'')+' '+(c.texto||'')).includes(q))return false;
+   if(B && !clipCasa(c,B))return false;
    return true;}):its);
  const per=(ini||fim)?` · período ${ini?fmtBR(ini):'…'} a ${fim?fmtBR(fim):'…'}`:'';
- el('clipinfo').textContent=!ativo?'':`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${clipTom?' · tom '+(clipTom==='sem'?'sem classificação':clipTom):''}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${!faixa&&(ano||mesP||diaP)?' · '+[diaP&&('dia '+(+diaP)),mesP&&MESES[+mesP-1],ano].filter(Boolean).join(' de '):''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${unid?' · '+unid:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}`;
+ el('clipinfo').textContent=!ativo?'':`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${B&&B.sigla?' (inclui '+B.sigla+')':''}${clipTom?' · tom '+(clipTom==='sem'?'sem classificação':clipTom):''}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${!faixa&&(ano||mesP||diaP)?' · '+[diaP&&('dia '+(+diaP)),mesP&&MESES[+mesP-1],ano].filter(Boolean).join(' de '):''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${unid?' · '+unid:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}`;
  CLIP_N=Math.min(CLIP_PAG,its.length);
- renderClipLista(its.slice(0,CLIP_N),q);
- renderClipMais(its,q);
+ renderClipLista(its.slice(0,CLIP_N),B);
+ renderClipMais(its,B);
 }
 const CLIP_PAG=25; let CLIP_N=0;
 function renderClipMais(its,q){
@@ -2481,7 +2499,8 @@ function iaPagina(lista,inp,completo,resumido){
  const C=window.__CLIPPING||[];
  const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const idx=C.map((c,i)=>({i,tm:c.tom||'sem',f:/v[ií]deo/i.test(c.tipo||'')?'video':'noticia',t:fold(c.titulo),r:fold(c.resumo),x:fold(c.texto),v:fold(c.veiculo),a:fold(c.area),m:fold((c.membros||[]).join(' ')),d:c.data||''}));
+ const fw=t=>' '+fold(t).replace(/[^a-z0-9]+/g,' ')+' '; // texto com palavras separadas: termo casa só no início de palavra ("cao" não acha "ação")
+ const idx=C.map((c,i)=>({i,tm:c.tom||'sem',f:/v[ií]deo/i.test(c.tipo||'')?'video':'noticia',t:fw(c.titulo),r:fw(c.resumo),x:fw(c.texto),v:fold(c.veiculo),a:fold(c.area),m:fold((c.membros||[]).join(' ')),d:c.data||''}));
  const STOP=new Set('a o e de da do das dos em no na nos nas um uma para por com sobre que se os as ao mp ap amapa ministerio publico'.split(' '));
  function buscar(inp){
   const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
@@ -2491,7 +2510,7 @@ function iaPagina(lista,inp,completo,resumido){
    if(de&&o.d<de)continue; if(ate&&o.d>ate)continue;
    if(fo&&o.f!==fo)continue;if(tm&&o.tm!==tm)continue;if(vei&&!o.v.includes(vei))continue; if(ar&&!o.a.includes(ar))continue; if(mb&&!o.m.includes(mb))continue;
    let sc=termos.length?0:1;
-   for(const w of termos){if(o.t.includes(w))sc+=4;if(o.r.includes(w))sc+=2;if(o.x.includes(w))sc+=1;}
+   for(const w of termos){const k=' '+w;if(o.t.includes(k))sc+=4;if(o.r.includes(k))sc+=2;if(o.x.includes(k))sc+=1;}
    if(termos.length&&sc<Math.max(2,termos.length))continue;
    tot++;res.push([sc,o]);
   }
@@ -2510,7 +2529,7 @@ function iaPagina(lista,inp,completo,resumido){
   const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
   const de=String(inp.de||''),ate=String(inp.ate||''),vei=fold(inp.veiculo),ar=fold(inp.area),mb=fold(inp.membro),fo=String(inp.formato||'').replace('todos',''),tm=String(inp.tom||'').replace('todos','');
   for(const o of idx){if(de&&o.d<de)continue;if(ate&&o.d>ate)continue;if(fo&&o.f!==fo)continue;if(tm&&o.tm!==tm)continue;if(vei&&!o.v.includes(vei))continue;if(ar&&!o.a.includes(ar))continue;if(mb&&!o.m.includes(mb))continue;
-   let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=4;if(o.r.includes(w))sc+=2;if(o.x.includes(w))sc+=1;}
+   let sc=termos.length?0:1;for(const w of termos){const k=' '+w;if(o.t.includes(k))sc+=4;if(o.r.includes(k))sc+=2;if(o.x.includes(k))sc+=1;}
    if(termos.length&&sc<Math.max(2,termos.length))continue;r.push(o.i);}
   return r;}
  const fontes=[...new Set(C.map(c=>c.veiculo))].join(', ');
