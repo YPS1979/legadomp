@@ -8,7 +8,7 @@ não tentar de novo.
 
     python3 scripts/incorporar_transcricoes.py
 """
-import glob, os, sys
+import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atualizar as A
 from transcrever_whisper import limpar, SEM_FALA
@@ -17,28 +17,36 @@ PASTA = os.path.join(A.ROOT, "entrada", "transcricoes")
 
 
 def main():
-    arqs = sorted(glob.glob(os.path.join(PASTA, "*.txt")))
+    arqs = sorted(glob.glob(os.path.join(PASTA, "*.txt")) + glob.glob(os.path.join(PASTA, "*.json")))
     if not arqs:
         print("nenhuma transcrição nova"); return
     D = A.carregar()
     por_id = {x["id"]: x for x in D["__RAW"]}
-    n = 0
+    n = nt = 0
     for p in arqs:
-        vid = os.path.basename(p)[:-4]
+        vid, ext = os.path.splitext(os.path.basename(p))
+        x = por_id.get(vid)
+        if ext == ".json":        # texto + legendas com tempo [[segundo, texto], …]
+            d = json.load(open(p, encoding="utf-8"))
+            if x is not None and d.get("segs") and not x.get("segs"):
+                novo = not (x.get("txt") or "").strip()
+                x["txt"] = d["txt"]; x["segs"] = d["segs"]; nt += 1; n += novo
+                print(f"  {x.get('data','')} {x.get('t','')[:70]} ({len(d['segs'])} falas com tempo)")
+            os.remove(p); continue
         txt = open(p, encoding="utf-8").read().strip()
         if txt == SEM_FALA: continue
         txt = limpar(txt)                       # tira frases inventadas pelo Whisper em trechos de música
         if not txt:
             open(p, "w", encoding="utf-8").write(SEM_FALA + "\n"); continue
-        x = por_id.get(vid)
         if x is not None and not (x.get("txt") or "").strip():
             x["txt"] = txt; n += 1
             print(f"  {x.get('data','')} {x.get('t','')[:70]} ({len(txt)} caracteres)")
         os.remove(p)
-    if n:
+    if n or nt:
         A.atualizar_index("raw", A.gravar("__RAW", "raw", D["__RAW"])); A.gravar_meta()
     sem = sum(1 for x in D["__RAW"] if not (x.get("txt") or "").strip())
-    print(f"transcrições incorporadas: {n}; vídeos ainda sem transcrição: {sem}")
+    semt = sum(1 for x in D["__RAW"] if (x.get("txt") or "").strip() and not x.get("segs"))
+    print(f"transcrições novas: {n}; com minuto exato: {nt}; vídeos sem transcrição: {sem}; com transcrição sem minuto exato: {semt}")
 
 
 if __name__ == "__main__":

@@ -1638,7 +1638,7 @@ window.limparPeriodo=(silent)=>{
 };
 // paginação: guarda o resultado completo e renderiza em blocos
 const PAG=25;
-let RES_ALL=[],RES_HL=[],RES_N=0,RES_LABEL='',RES_BASE=[];
+let RES_ALL=[],RES_HL=[],RES_N=0,RES_LABEL='',RES_BASE=[],RES_FRASE='';
 function renderMais(refiltrar){
  const out=el('sres'),more=el('smore');
  if(refiltrar){
@@ -1878,49 +1878,52 @@ function semSearch(){
   if(!dataOk(doc.d.data))return;
   if(!words.every(w=>doc.f.includes(w)))return;
   let sc=0;words.forEach(w=>{sc+=doc.f.split(w).length-1;if(doc.ft.includes(w))sc+=8;});
-  if(words.length>1&&doc.f.includes(qf))sc+=25;
+  const ph=words.length>1&&doc.f.includes(qf)?1:0;if(ph)sc+=25;
   const gk=doc.k==='v'?'v:'+doc.d.id:'n:'+doc.d.url;
-  if(!best[gk]||sc>best[gk].sc)best[gk]={sc,doc};
+  if(!best[gk]||ph>best[gk].ph||(ph===best[gk].ph&&sc>best[gk].sc))best[gk]={sc,doc,ph};
  });
- // ordena do mais recente para o mais antigo (empate: maior relevância primeiro)
- const rows=Object.values(best).sort((a,b)=>(key(b.doc.d)-key(a.doc.d))||(b.sc-a.sc));
+ // expressão exata primeiro; dentro de cada grupo, do mais recente para o mais antigo (empate: maior relevância)
+ const rows=Object.values(best).sort((a,b)=>(b.ph-a.ph)||(key(b.doc.d)-key(a.doc.d))||(b.sc-a.sc));
+ RES_FRASE=words.length>1?qf:'';
  if(!rows.length){st.innerHTML='<b>0</b> resultado(s)';out.innerHTML='<div class="sec empty">Nada encontrado'+(temPeriodo?' nesse período':'')+'. Tente outras palavras ou limpe os filtros.</div>';return;}
  RES_ALL=rows;RES_BASE=rows.slice();buscaMes='';RES_HL=words.slice().sort((a,b)=>b.length-a.length);
  RES_LABEL='resultado(s)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
  renderMais();
 }
 // monta o card de um resultado (hl = termos a destacar; vazio quando é só filtro de período)
-// tempo exato da fala: procura a legenda que contém o termo e recua 10s de contexto
-const RECUO=10;
+// tempo exato da fala: procura a expressão inteira nas legendas com tempo (segs); sem legendas com tempo
+// (transcrições do Whisper), estima pela posição no texto. Recua alguns segundos para dar contexto.
+const RECUO=5;
+const fraseRe=hl=>{const w=(hl||[]).filter(Boolean);if(!w.length)return null;
+ try{return new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[^a-z0-9]+'));}catch(_){return null;}};
+function posTermo(low,frase,hl){ // posição da expressão inteira; senão, da primeira palavra encontrada
+ const re=fraseRe(frase);if(re){const m=re.exec(low);if(m)return m.index;}
+ let pos=-1;for(const w of (hl||[])){const p2=low.indexOf(w);if(p2>=0&&(pos<0||p2<pos))pos=p2;}return pos;}
 function secExato(d,hl,fallback){
- if(!d.segs||!d.segs.length||!hl||!hl.length)return fallback;
- // 1) legenda que contenha a palavra inteira; 2) qualquer ocorrência
- let achou=null;
- for(const modo of [0,1]){
-  for(const seg of d.segs){
-   const t=bfold(seg[1]);
-   for(const w of hl){
-    const ok = modo===0
-      ? new RegExp('(^|[^a-z0-9à-ÿ])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)
-      : t.includes(w);
-    if(ok){achou=seg[0];break;}
-   }
-   if(achou!=null)break;
-  }
-  if(achou!=null)break;
+ if(!hl||!hl.length)return {sec:fallback,aprox:false};
+ const frase=RES_FRASE?RES_FRASE.split(' ').filter(Boolean):hl;
+ if(d.segs&&d.segs.length&&d._segoff){
+  if(!d._segx)d._segx=norm(d.segs.map(x=>x[1]).join(' '));
+  const i=posTermo(d._segx,frase,hl);
+  if(i>=0){let lo=0,hi=d._segoff.length-1,r=0;while(lo<=hi){const mid=(lo+hi)>>1;if(d._segoff[mid]<=i){r=mid;lo=mid+1;}else hi=mid-1;}
+   return {sec:Math.max(0,Math.floor(d.segs[r][0])-RECUO),aprox:false};}
+  return {sec:fallback,aprox:false};
  }
- if(achou==null)return fallback;
- return Math.max(0,Math.round(achou-RECUO));
+ if(d.txt&&d.ds){const i=posTermo(d._x||norm(d.txt),frase,hl);
+  if(i>=0)return {sec:Math.max(0,Math.floor(i/d.txt.length*Number(d.ds))-15),aprox:true};}
+ return {sec:fallback,aprox:false};
 }
 function cardHtml(r,hl){
  const d=r.doc.d,isV=r.doc.k==='v';
- let pos=-1;for(const w of (hl||[])){const p2=r.doc.f.indexOf(w);if(p2>=0&&(pos<0||p2<pos))pos=p2;}
- let snip=esc(r.doc.text.slice(Math.max(0,pos-60),Math.max(0,pos-60)+240).trim());
+ // posição no texto original (norm preserva o tamanho; bfold não, por isso não serve aqui)
+ const pos=Math.max(0,posTermo(norm(r.doc.text),RES_FRASE?RES_FRASE.split(' ').filter(Boolean):hl,hl));
+ const ini=Math.max(0,pos-60);
+ let snip=(ini>0?'… ':'')+esc(r.doc.text.slice(ini,ini+240).trim());
  if(hl&&hl.length){try{snip=snip.replace(new RegExp('(^|[^a-zà-üA-ZÀ-Ü])('+hl.join('|')+')([a-zà-üçãõéêíóôúâá]*)','gi'),'$1<mark>$2$3</mark>');}catch(_){}}
  if(isV){
-  const secOk=secExato(d,hl,r.doc.sec);
+  const sx=secExato(d,hl,r.doc.sec),secOk=sx.sec;
   const lk=secOk!=null?dlink(d,secOk):d.link;
-  const min=secOk!=null?'<span class="go">▶ '+mmss(secOk)+'</span>':'';
+  const min=secOk!=null?'<span class="go" title="'+(sx.aprox?'minuto aproximado (transcrição sem marcação de tempo)':'minuto da fala')+'">▶ '+(sx.aprox?'≈ ':'')+mmss(secOk)+'</span>':'';
   const abtn=`<div class="cbtns"><button class="abtn" onclick="autoResumo('${d.id}',this)">Resumo</button></div>`;
   return `<div class="card"><div class="crow">${thumb(d)}<div class="cbody"><h3><a href="${lk}" target="_blank" rel="noopener">${esc(d.t)}</a></h3>
    <div class="meta"><span class="stype v">Vídeo</span><span class="badge">${esc(d.prog||'')}</span><span>${esc(d.data||'')}</span><span>${esc(d.dur||'')}</span>${d.segs?'<span class="badge g">tempo exato</span>':(d.txt?'<span class="badge g">transcrição</span>':'')}</div>
