@@ -1638,7 +1638,7 @@ window.limparPeriodo=(silent)=>{
 };
 // paginação: guarda o resultado completo e renderiza em blocos
 const PAG=25;
-let RES_ALL=[],RES_HL=[],RES_N=0,RES_LABEL='',RES_BASE=[],RES_FRASE='';
+let RES_ALL=[],RES_HL=[],RES_N=0,RES_LABEL='',RES_BASE=[],RES_FRASE='',RES_EXTRA=[];
 function renderMais(refiltrar){
  const out=el('sres'),more=el('smore');
  if(refiltrar){
@@ -1708,7 +1708,7 @@ window.boletimBusca=()=>{
    titulo:isV?d.t:d.titulo,
    meta:(d.data||'')+(isV&&d.prog?' · '+d.prog:'')+(isV&&d.dur?' · '+d.dur:'')+(d.area?' · '+d.area:''),
    resumo:extractSummary(txt,isV?d.resumo:'').resumo,
-   link:isV?((()=>{const sx=secExato(d,RES_HL,r.doc.sec);return sx!=null?dlink(d,sx):d.link;})()):d.url});
+   link:isV?((()=>{const sx=secExato(d,RES_HL,r.doc.sec,r.frase).sec;return sx!=null?dlink(d,sx):d.link;})()):d.url});
  });
  const corpo=Object.keys(grupos).filter(k=>grupos[k].length).map(k=>
   `<h2>${esc(k)} <span class="qt">${grupos[k].length}</span></h2>`+
@@ -1760,7 +1760,7 @@ window.baixarResumos=()=>{
   RES_ALL.forEach((r,i)=>{
    const d=r.doc.d,isV=r.doc.k==='v';
    const titulo=isV?d.t:d.titulo;
-   const _sx=isV?secExato(d,RES_HL,r.doc.sec):null;
+   const _sx=isV?secExato(d,RES_HL,r.doc.sec,r.frase).sec:null;
    const link=isV?(_sx!=null?dlink(d,_sx):d.link):d.url;
    const txt=isV?(d.txt||d.resumo||''):(d.txt||'');
    const rs=extractSummary(txt,isV?d.resumo:'');
@@ -1869,39 +1869,76 @@ function semSearch(){
   renderMais();
   return;
  }
- // busca simples: documento precisa conter TODAS as palavras; pontua ocorrências,
- // com bônus para casar no título e para a frase exata.
+ // busca: o documento precisa conter TODAS as palavras, cada uma no início de uma palavra do texto
+ // ("cao" acha "CAO", não "ação"); termos com hífen precisam estar juntos ("cao-ij"); siglas do MP-AP
+ // também são procuradas por extenso. Pontua ocorrências, com bônus no título e na expressão exata.
+ const variantes=buscaVariantes(qRaw,words,qf);
  const best={};
  idx.docs.forEach(doc=>{
   if(semSrcCur&&doc.k!==semSrcCur)return;
   if(!progOk(doc))return;
   if(!dataOk(doc.d.data))return;
-  if(!words.every(w=>doc.f.includes(w)))return;
-  let sc=0;words.forEach(w=>{sc+=doc.f.split(w).length-1;if(doc.ft.includes(w))sc+=8;});
-  const ph=words.length>1&&doc.f.includes(qf)?1:0;if(ph)sc+=25;
-  const gk=doc.k==='v'?'v:'+doc.d.id:'n:'+doc.d.url;
-  if(!best[gk]||ph>best[gk].ph||(ph===best[gk].ph&&sc>best[gk].sc))best[gk]={sc,doc,ph};
+  if(!doc.fs){doc.fs=' '+doc.f;doc.fts=' '+doc.ft;}
+  for(const v of variantes){
+   if(!v.words.every(w=>doc.fs.includes(' '+w)))continue;
+   if(!v.frases.every(x=>doc.fs.includes(' '+x)))continue;
+   let sc=0;v.words.forEach(w=>{sc+=doc.fs.split(' '+w).length-1;if(doc.fts.includes(' '+w))sc+=8;});
+   const ph=(v.frases.length||(v.words.length>1&&doc.fs.includes(' '+v.frase)))?1:0;if(ph)sc+=25;
+   const gk=doc.k==='v'?'v:'+doc.d.id:'n:'+doc.d.url;
+   if(!best[gk]||ph>best[gk].ph||(ph===best[gk].ph&&sc>best[gk].sc))best[gk]={sc,doc,ph,frase:v.frase};
+   break;
+  }
  });
  // expressão exata primeiro; dentro de cada grupo, do mais recente para o mais antigo (empate: maior relevância)
  const rows=Object.values(best).sort((a,b)=>(b.ph-a.ph)||(key(b.doc.d)-key(a.doc.d))||(b.sc-a.sc));
  RES_FRASE=words.length>1?qf:'';
+ RES_EXTRA=variantes.filter(v=>v.sigla).map(v=>v.sigla);
  if(!rows.length){st.innerHTML='<b>0</b> resultado(s)';out.innerHTML='<div class="sec empty">Nada encontrado'+(temPeriodo?' nesse período':'')+'. Tente outras palavras ou limpe os filtros.</div>';return;}
- RES_ALL=rows;RES_BASE=rows.slice();buscaMes='';RES_HL=words.slice().sort((a,b)=>b.length-a.length);
- RES_LABEL='resultado(s)'+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
+ RES_ALL=rows;RES_BASE=rows.slice();buscaMes='';RES_HL=[...new Set(variantes.flatMap(v=>v.words))].sort((a,b)=>b.length-a.length);
+ RES_LABEL='resultado(s)'+(RES_EXTRA.length?' (inclui '+esc(RES_EXTRA.join('; '))+')':'')+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
  renderMais();
 }
 // monta o card de um resultado (hl = termos a destacar; vazio quando é só filtro de período)
 // tempo exato da fala: procura a expressão inteira nas legendas com tempo (segs); sem legendas com tempo
 // (transcrições do Whisper), estima pela posição no texto. Recua alguns segundos para dar contexto.
 const RECUO=5;
+// siglas usadas nas falas e notícias do MP-AP -> formas por extenso (sem acento, minúsculas)
+const SIGLAS={
+ caoij:['centro de apoio operacional da infancia','cao da infancia','cao infancia'],
+ gaeco:['grupo de atuacao especial de combate ao crime organizado'],
+ pgj:['procurador geral de justica','procuradora geral de justica','procuradoria geral de justica'],
+ csmp:['conselho superior do ministerio publico'],
+ cpj:['colegio de procuradores'],
+ cnmp:['conselho nacional do ministerio publico'],
+ ceaf:['centro de estudos e aperfeicoamento funcional'],
+ eca:['estatuto da crianca e do adolescente'],
+ caomulher:['centro de apoio operacional da mulher','cao da mulher'],
+ nupia:['nucleo permanente de incentivo a autocomposicao']
+};
+const SIGLA_NOME={caoij:'Centro de Apoio Operacional da Infância e Juventude',gaeco:'Grupo de Atuação Especial de Combate ao Crime Organizado',
+ pgj:'Procurador(a)/Procuradoria-Geral de Justiça',csmp:'Conselho Superior do MP',cpj:'Colégio de Procuradores',cnmp:'Conselho Nacional do MP',
+ ceaf:'Centro de Estudos e Aperfeiçoamento Funcional',eca:'Estatuto da Criança e do Adolescente',caomulher:'Centro de Apoio Operacional da Mulher',
+ nupia:'Núcleo Permanente de Incentivo à Autocomposição'};
+// variantes da consulta: {words, frases (precisam aparecer juntas), frase (para destacar e achar o minuto), sigla}
+function buscaVariantes(qRaw,words,qf){
+ const hif=(norm(qRaw).match(/[a-z0-9]+(?:-[a-z0-9]+)+/g)||[]).map(h=>h.split('-'));
+ const vs=[{words,frases:hif.map(h=>h.join(' ')),frase:qf}];
+ if(hif.length){const j=hif.map(h=>h.join(''));let q2=qf;hif.forEach((h,i)=>{q2=q2.replace(h.join(' '),j[i]);});
+  vs.push({words:q2.split(' ').filter(w=>w.length>1),frases:[],frase:q2});}
+ const junto=qf.replace(/ /g,'');
+ if(SIGLAS[junto])SIGLAS[junto].forEach((x,i)=>vs.push({words:x.split(' ').filter(w=>w.length>1),frases:[x],frase:x,sigla:i?null:SIGLA_NOME[junto]}));
+ return vs;
+}
 const fraseRe=hl=>{const w=(hl||[]).filter(Boolean);if(!w.length)return null;
- try{return new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[^a-z0-9]+'));}catch(_){return null;}};
-function posTermo(low,frase,hl){ // posição da expressão inteira; senão, da primeira palavra encontrada
- const re=fraseRe(frase);if(re){const m=re.exec(low);if(m)return m.index;}
- let pos=-1;for(const w of (hl||[])){const p2=low.indexOf(w);if(p2>=0&&(pos<0||p2<pos))pos=p2;}return pos;}
-function secExato(d,hl,fallback){
+ try{return new RegExp('(^|[^a-z0-9])'+w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[^a-z0-9]+'));}catch(_){return null;}};
+function posTermo(low,frase,hl){ // posição da expressão inteira; senão, da primeira palavra encontrada (sempre no início de palavra)
+ const re=fraseRe(frase);if(re){const m=re.exec(low);if(m)return m.index+m[1].length;}
+ let pos=-1;for(const w of (hl||[])){let p2=-1;while((p2=low.indexOf(w,p2+1))>=0&&p2>0&&/[a-z0-9]/.test(low[p2-1]));
+  if(p2>=0&&(pos<0||p2<pos))pos=p2;}return pos;}
+function secExato(d,hl,fallback,fr){
  if(!hl||!hl.length)return {sec:fallback,aprox:false};
- const frase=RES_FRASE?RES_FRASE.split(' ').filter(Boolean):hl;
+ fr=fr!=null?fr:RES_FRASE;
+ const frase=fr?fr.split(' ').filter(Boolean):hl;
  if(d.segs&&d.segs.length&&d._segoff){
   if(!d._segx)d._segx=norm(d.segs.map(x=>x[1]).join(' '));
   const i=posTermo(d._segx,frase,hl);
@@ -1913,15 +1950,25 @@ function secExato(d,hl,fallback){
   if(i>=0)return {sec:Math.max(0,Math.floor(i/d.txt.length*Number(d.ds))-15),aprox:true};}
  return {sec:fallback,aprox:false};
 }
+// destaca, sem depender de acento, as palavras buscadas que começam uma palavra do trecho (ignora "de", "da"…)
+function marcar(raw,hl){
+ const ws=(hl||[]).filter(w=>w.length>2||(hl.length===1));if(!ws.length)return esc(raw);
+ const low=norm(raw),mk=[];
+ for(const w of ws){let i=-1;while((i=low.indexOf(w,i+1))>=0){if(i>0&&/[a-z0-9]/.test(low[i-1]))continue;
+  let j=i+w.length;while(j<low.length&&/[a-z0-9]/.test(low[j]))j++;mk.push([i,j]);}}
+ mk.sort((a,b)=>a[0]-b[0]);let h='',last=0;
+ for(const [i,j] of mk){if(i<last)continue;h+=esc(raw.slice(last,i))+'<mark>'+esc(raw.slice(i,j))+'</mark>';last=j;}
+ return h+esc(raw.slice(last));
+}
 function cardHtml(r,hl){
  const d=r.doc.d,isV=r.doc.k==='v';
  // posição no texto original (norm preserva o tamanho; bfold não, por isso não serve aqui)
- const pos=Math.max(0,posTermo(norm(r.doc.text),RES_FRASE?RES_FRASE.split(' ').filter(Boolean):hl,hl));
+ const fr=r.frase!=null?r.frase:RES_FRASE;
+ const pos=Math.max(0,posTermo(norm(r.doc.text),fr?fr.split(' ').filter(Boolean):hl,hl));
  const ini=Math.max(0,pos-60);
- let snip=(ini>0?'… ':'')+esc(r.doc.text.slice(ini,ini+240).trim());
- if(hl&&hl.length){try{snip=snip.replace(new RegExp('(^|[^a-zà-üA-ZÀ-Ü])('+hl.join('|')+')([a-zà-üçãõéêíóôúâá]*)','gi'),'$1<mark>$2$3</mark>');}catch(_){}}
+ let snip=(ini>0?'… ':'')+marcar(r.doc.text.slice(ini,ini+240).trim(),hl);
  if(isV){
-  const sx=secExato(d,hl,r.doc.sec),secOk=sx.sec;
+  const sx=secExato(d,hl,r.doc.sec,r.frase),secOk=sx.sec;
   const lk=secOk!=null?dlink(d,secOk):d.link;
   const min=secOk!=null?'<span class="go" title="'+(sx.aprox?'minuto aproximado (transcrição sem marcação de tempo)':'minuto da fala')+'">▶ '+(sx.aprox?'≈ ':'')+mmss(secOk)+'</span>':'';
   const abtn=`<div class="cbtns"><button class="abtn" onclick="autoResumo('${d.id}',this)">Resumo</button></div>`;
