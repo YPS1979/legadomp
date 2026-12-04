@@ -129,6 +129,10 @@ header.topo{display:none}
 </div></header>
 
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb");</script>
+<script>/* dentro do painel: o link externo é aberto pela página principal (um clique abre o navegador) */
+if(window.self!==window.top)document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');
+ if(!a||!/^https?:/i.test(a.href)||e.button)return;e.preventDefault();e.stopPropagation();
+ try{window.parent.postMessage({lnAbrir:a.href},'*');}catch(x){window.open(a.href,'_blank','noopener');}},true);</script>
 <script>window.addEventListener('message',function(e){var f=e.data&&e.data.lnFiltro;if(!f)return;
  var put=function(id,v){var s=document.getElementById(id);if(!s)return;v=v||'';s.value=v;if(s.value!==v){var o=document.createElement('option');o.value=o.textContent=v;s.appendChild(o);s.value=v;}};
  window.__lnQ=String(f.palavra||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).filter(Boolean);put('f-mb',f.membro);put('f-un',f.unidade);put('f-m',f.tipo);var s=document.getElementById('f-m');if(s)s.dispatchEvent(new Event('change'));});</script>
