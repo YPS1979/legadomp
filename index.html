@@ -1922,13 +1922,14 @@ Object.assign(SIGLAS,{
  caocidadania:['centro de apoio operacional da cidadania','centro de apoio operacional de cidadania','centro de apoio da cidadania','cao da cidadania','cao cidadania','caocid'],
  caoeducacao:['centro de apoio operacional da educacao','centro de apoio operacional de educacao','centro de apoio da educacao','cao da educacao','cao educacao'],
  caoeleitoral:['centro de apoio operacional eleitoral','centro de apoio eleitoral','cao eleitoral','caop eleitoral']});
+SIGLAS.caomoralidade=['centro de apoio operacional da moralidade administrativa','centro de apoio operacional de moralidade administrativa','centro de apoio operacional a moralidade','centro de apoio operacional da moralidade','centro de apoio da moralidade administrativa','centro de apoio a moralidade','cao moralidade administrativa','cao da moralidade','cao moralidade','caop da moralidade','caop moralidade','cao ma','caoma'];SIGLAS.caomoralidadeadministrativa=SIGLAS.caomoralidade;
 SIGLAS.caocid=SIGLAS.caocidadania;
-SIGLAS.caoma=SIGLAS.caomeioambiente;SIGLAS.caocrim=SIGLAS.caocriminal;
-const SIGLA_NOME={caoij:'Centro de Apoio Operacional da Infância e Juventude',gaeco:'Grupo de Atuação Especial de Combate ao Crime Organizado',
+SIGLAS.caoma=SIGLAS.caomoralidade;SIGLAS.caocrim=SIGLAS.caocriminal;
+const SIGLA_NOME={caomoralidade:'Centro de Apoio Operacional da Moralidade Administrativa',caomoralidadeadministrativa:'Centro de Apoio Operacional da Moralidade Administrativa',caoma:'Centro de Apoio Operacional da Moralidade Administrativa',caoij:'Centro de Apoio Operacional da Infância e Juventude',gaeco:'Grupo de Atuação Especial de Combate ao Crime Organizado',
  pgj:'Procurador(a)/Procuradoria-Geral de Justiça',csmp:'Conselho Superior do MP',cpj:'Colégio de Procuradores',cnmp:'Conselho Nacional do MP',
  ceaf:'Centro de Estudos e Aperfeiçoamento Funcional',eca:'Estatuto da Criança e do Adolescente',caomulher:'Centro de Apoio Operacional da Mulher',caocriminal:'Centro de Apoio Operacional Criminal',caocidadania:'Centro de Apoio Operacional da Cidadania',caocid:'Centro de Apoio Operacional da Cidadania',caoeducacao:'Centro de Apoio Operacional da Educação',caoeleitoral:'Centro de Apoio Operacional Eleitoral',caocrim:'Centro de Apoio Operacional Criminal',
  nupia:'Núcleo Permanente de Incentivo à Autocomposição',caosaude:'Centro de Apoio Operacional da Saúde',
- caomeioambiente:'Centro de Apoio Operacional do Meio Ambiente',caoma:'Centro de Apoio Operacional do Meio Ambiente'};
+ caomeioambiente:'Centro de Apoio Operacional do Meio Ambiente'};
 // variantes da consulta: {words, frases (precisam aparecer juntas), frase (para destacar e achar o minuto), sigla}
 function buscaVariantes(qRaw,words,qf){
  const hif=(norm(qRaw).match(/[a-z0-9]+(?:-[a-z0-9]+)+/g)||[]).map(h=>h.split('-'));
