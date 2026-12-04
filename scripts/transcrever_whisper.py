@@ -10,6 +10,7 @@ vídeo já transcrito não é refeito.
 
     python transcrever_whisper.py              # todos os pendentes
     python transcrever_whisper.py --limite 5   # no máximo 5 (rotina diária)
+    python transcrever_whisper.py --navegador chrome   # usa o login do YouTube do Chrome (ou safari, firefox, edge)
 """
 import os, re, sys, glob, shutil, platform, subprocess, tempfile, time
 
@@ -20,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(ROOT, "entrada", "transcricoes")
 SEM_FALA = "__SEM_FALA__"          # vídeo só com música/vinheta: não tenta de novo
 ENVIA_A_CADA = 5
+NAVEGADOR = sys.argv[sys.argv.index("--navegador") + 1].lower() if "--navegador" in sys.argv else ""
 
 
 def ffmpeg_no_path():
@@ -35,6 +37,8 @@ def baixar_audio(vid, pasta):
     import yt_dlp
     opts = {"format": "bestaudio/best", "outtmpl": os.path.join(pasta, f"{vid}.%(ext)s"),
             "quiet": True, "no_warnings": True, "noprogress": True, "retries": 5}
+    if NAVEGADOR:   # usa o login do YouTube do navegador (quando o YouTube pede "confirme que não é um robô")
+        opts["cookiesfrombrowser"] = (NAVEGADOR,)
     with yt_dlp.YoutubeDL(opts) as y:
         y.download([f"https://www.youtube.com/watch?v={vid}"])
     arqs = glob.glob(os.path.join(pasta, f"{vid}.*"))
