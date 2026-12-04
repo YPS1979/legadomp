@@ -1,1 +1,1 @@
-window.__META={"atualizado_em": "2026-12-03T21:17-03:00"};
+window.__META={"atualizado_em": "2026-12-04T01:42-03:00"};
