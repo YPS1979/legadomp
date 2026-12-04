@@ -2414,6 +2414,17 @@ semSearch();
 </script></main></div></body></html>
 
 <script>
+// Paginação das ferramentas do "Perguntar ao Claude": sem teto de resultados; listas longas vêm em páginas
+// (até 300 itens por chamada) e, acima de 50 itens, em formato resumido, para caber na pergunta.
+function iaPagina(lista,inp,completo,resumido){
+ const ini=Math.max(Number(inp.a_partir)||0,0);
+ const lim=Math.min(Math.max(Number(inp.limite)||25,1),300);
+ const fatia=lista.slice(ini,ini+lim);const compacto=lim>50;
+ const out={itens:fatia.map(compacto?resumido:completo)};
+ if(ini+lim<lista.length)out.proximo_a_partir=ini+lim;
+ if(compacto)out.observacao='formato resumido; use ler_* para o texto de um item';
+ return out;}
+</script><script>
 // ---- Clipping: Perguntar ao Claude (capacidade "sample" da página publicada) ----
 (function(){
  const $=id=>document.getElementById(id);
@@ -2425,7 +2436,6 @@ semSearch();
  function buscar(inp){
   const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
   const de=String(inp.de||''),ate=String(inp.ate||''),vei=fold(inp.veiculo),ar=fold(inp.area),mb=fold(inp.membro),fo=String(inp.formato||'').replace('todos',''),tm=String(inp.tom||'').replace('todos','');
-  const lim=Math.min(Math.max(Number(inp.limite)||12,1),25);
   let tot=0;const res=[];
   for(const o of idx){
    if(de&&o.d<de)continue; if(ate&&o.d>ate)continue;
@@ -2436,15 +2446,16 @@ semSearch();
    tot++;res.push([sc,o]);
   }
   res.sort((a,b)=>b[0]-a[0]||(b[1].d>a[1].d?1:-1));
-  return {total_encontrado:tot,itens:res.slice(0,lim).map(([sc,o])=>{const c=C[o.i];
-   return {id:o.i,data:c.data,veiculo:c.veiculo,formato:o.f==='video'?'vídeo':'notícia',tom:c.tom||'sem classificação',titulo:c.titulo,area:c.area||'',membros:c.membros||[],resumo:(c.resumo||'').slice(0,240)};})};
+  return {total_encontrado:tot,...iaPagina(res,inp,([sc,o])=>{const c=C[o.i];
+   return {id:o.i,data:c.data,veiculo:c.veiculo,formato:o.f==='video'?'vídeo':'notícia',tom:c.tom||'sem classificação',titulo:c.titulo,area:c.area||'',membros:c.membros||[],resumo:(c.resumo||'').slice(0,240)};},
+   ([sc,o])=>{const c=C[o.i];return {id:o.i,data:c.data,veiculo:c.veiculo,tom:c.tom||'',titulo:c.titulo};})};
  }
  function ler(inp){const c=C[Number(inp.id)];if(!c)throw new Error('id inexistente');
   return {id:Number(inp.id),data:c.data,veiculo:c.veiculo,titulo:c.titulo,area:c.area||'',membros:c.membros||[],texto:(c.texto||c.resumo||'').slice(0,3500)};}
  function contar(inp){const por=String(inp.por||'veiculo');
   const base=inp.termos||inp.de||inp.ate||inp.veiculo||inp.area||inp.membro||inp.formato||inp.tom?buscarTodos(inp):C.map((c,i)=>i);
   const k={};for(const i of base){const c=C[i];const vs=por==='formato'?[/v[ií]deo/i.test(c.tipo||'')?'vídeo':'notícia']:por==='tom'?[c.tom||'sem classificação']:por==='ano'?[(c.data||'').slice(0,4)]:por==='area'?[c.area||'—']:por==='membro'?(c.membros||[]):[c.veiculo||'—'];vs.forEach(v=>k[v]=(k[v]||0)+1);}
-  return {total:base.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,25)};}
+  return {total:base.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1])};}
  function buscarTodos(inp){const r=[]; // mesmo filtro de buscar(), sem limite
   const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
   const de=String(inp.de||''),ate=String(inp.ate||''),vei=fold(inp.veiculo),ar=fold(inp.area),mb=fold(inp.membro),fo=String(inp.formato||'').replace('todos',''),tm=String(inp.tom||'').replace('todos','');
@@ -2458,12 +2469,12 @@ semSearch();
  const REGRAS=IDIOMA+' Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
   +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP (notícias escritas e reportagens em vídeo; filtre com formato). Cada matéria classificada tem um tom em relação ao MP-AP (positivo, neutro ou negativo; filtre e conte com tom; matérias recém-chegadas podem estar momentaneamente sem classificação), de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
   +'Use as ferramentas buscar_materias (busca por palavras e filtros), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
-  +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
+  +'Datas no formato AAAA-MM-DD. Não há limite de resultados: para análises completas use os totais exatos das ferramentas de contagem e pagine a busca (a_partir/proximo_a_partir) até ver todos os itens relevantes, em vez de parar nos primeiros. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
   +'Responda em português do Brasil, de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no clipping. '
   +'Cite cada matéria usada escrevendo [#id] logo após a informação (ex.: [#123]); não invente ids nem links. Não use tabelas.';
  const TOOLS=[
-  {name:'buscar_materias',description:'Busca matérias do clipping por palavras (no título, resumo e texto) e filtros opcionais. Devolve total_encontrado e até 25 itens {id,data,veiculo,titulo,area,membros,resumo}, os mais relevantes primeiro.',
-   inputSchema:{type:'object',properties:{tom:{type:'string',enum:['positivo','neutro','negativo','sem','todos'],description:'tom da matéria em relação ao MP-AP (sem = ainda não classificada)'},termos:{type:'string',description:'palavras-chave'},de:{type:'string',description:'data inicial AAAA-MM-DD'},ate:{type:'string',description:'data final AAAA-MM-DD'},veiculo:{type:'string'},area:{type:'string',description:'área CNMP, ex.: Saúde, Criminal, Meio Ambiente'},membro:{type:'string',description:'nome de promotor ou procurador citado'},formato:{type:'string',enum:['noticia','video','todos'],description:'notícia escrita ou reportagem em vídeo'},limite:{type:'number'}}},
+  {name:'buscar_materias',description:'Busca matérias do clipping por palavras (no título, resumo e texto) e filtros opcionais. Devolve total_encontrado e os itens {id,data,veiculo,titulo,area,membros,resumo}, os mais relevantes primeiro. Sem teto de resultados: limite (padrão 25, até 300 por chamada; acima de 50 vem resumido) e a_partir para paginar — se vier proximo_a_partir, chame de novo com esse valor para ver os demais.',
+   inputSchema:{type:'object',properties:{tom:{type:'string',enum:['positivo','neutro','negativo','sem','todos'],description:'tom da matéria em relação ao MP-AP (sem = ainda não classificada)'},termos:{type:'string',description:'palavras-chave'},de:{type:'string',description:'data inicial AAAA-MM-DD'},ate:{type:'string',description:'data final AAAA-MM-DD'},veiculo:{type:'string'},area:{type:'string',description:'área CNMP, ex.: Saúde, Criminal, Meio Ambiente'},membro:{type:'string',description:'nome de promotor ou procurador citado'},formato:{type:'string',enum:['noticia','video','todos'],description:'notícia escrita ou reportagem em vídeo'},limite:{type:'number'},a_partir:{type:'number',description:'posição inicial (paginação)'}}},
    execute:(inp)=>{st('Buscando: '+[inp.termos,inp.veiculo,inp.area,inp.membro,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
   {name:'ler_materia',description:'Devolve o texto integral (até 3.500 caracteres) de uma matéria pelo id.',
    inputSchema:{type:'object',properties:{id:{type:'number'}},required:['id']},
@@ -2492,7 +2503,7 @@ semSearch();
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
-  else{const r=buscar({termos:q,limite:25});input=REGRAS.replace(/Use as ferramentas.*?membro\)\. /,'')+'\n\nMatérias encontradas para a pergunta (JSON):\n'+JSON.stringify(r)+'\n\nPergunta: '+q+FIM;opts.cache=false;}
+  else{const r=buscar({termos:q,limite:50});input=REGRAS.replace(/Use as ferramentas.*?membro\)\. /,'')+'\n\nMatérias encontradas para a pergunta (JSON):\n'+JSON.stringify(r)+'\n\nPergunta: '+q+FIM;opts.cache=false;}
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('clipIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
@@ -2542,26 +2553,27 @@ semSearch();
  function trecho(o,termos){const t=o.texto;if(!t)return o.resumo;const f=fold(t);let i=-1;
   for(const w of termos){i=f.indexOf(w);if(i>=0)break;} i=Math.max(0,i-120);return (i?'…':'')+t.slice(i,i+300)+'…';}
  function buscar(inp){const termos=fold(String(inp.termos||'')).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
-  const r=filtrar(inp);const lim=Math.min(Math.max(Number(inp.limite)||12,1),25);
-  return {total_encontrado:r.length,itens:r.slice(0,lim).map(([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,
-   programa:o.programa||undefined,fonte:o.fonte,area:o.area,trecho:trecho(o,termos)}))};}
+  const r=filtrar(inp);
+  return {total_encontrado:r.length,...iaPagina(r,inp,([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,
+   programa:o.programa||undefined,fonte:o.fonte,area:o.area,trecho:trecho(o,termos)}),
+   ([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined}))};}
  function ler(inp){const o=POR_ID[String(inp.id)];if(!o)throw new Error('id inexistente');
   return {id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined,area:o.area,duracao:o.dur||undefined,
    texto:(o.texto||o.resumo||'(sem transcrição)').slice(0,4000)};}
  function contar(inp){const por=String(inp.por||'tipo');const k={};const r=filtrar(inp);
   for(const [,o] of r){const v=por==='ano'?o.data.slice(0,4):por==='programa'?(o.programa||'(notícia)'):por==='area'?(o.area||'—'):o.tipo;k[v]=(k[v]||0)+1;}
-  return {total:r.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,30)};}
+  return {total:r.length,por,contagem:Object.entries(k).sort((a,b)=>b[1]-a[1])};}
  const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
  const REGRAS=IDIOMA+' Você é o assistente de pesquisa do acervo de comunicação do Ministério Público do Amapá (MP-AP). '
   +'O acervo tem '+V.length+' vídeos do canal @CanalMPAP no YouTube (com transcrição na maioria) e '+N.length+' notícias do portal do MP-AP (mpap.mp.br, desde 2013, e o portal antigo mp.ap.gov.br, 1998–2011). '
   +'Use as ferramentas buscar_acervo (busca por palavras e filtros; tipo "video" ou "noticia"), ler_item (texto integral ou transcrição) e contar_acervo (totais por tipo, ano, programa ou área). '
-  +'Datas no formato AAAA-MM-DD. Faça quantas buscas precisar, com sinônimos. '
+  +'Datas no formato AAAA-MM-DD. Não há limite de resultados: para análises completas use os totais exatos das ferramentas de contagem e pagine a busca (a_partir/proximo_a_partir) até ver todos os itens relevantes, em vez de parar nos primeiros. Faça quantas buscas precisar, com sinônimos. '
   +'Responda de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no acervo. '
   +'Cite cada vídeo ou notícia usado escrevendo [#id] logo após a informação (ex.: [#v12] ou [#n345]); não invente ids nem links. Não use tabelas.';
  function st(t){$('buscaIaSt').textContent=t;}
  const TOOLS=[
-  {name:'buscar_acervo',description:'Busca vídeos e notícias do MP-AP por palavras (título e texto/transcrição) e filtros opcionais. Devolve total_encontrado e até 25 itens {id,tipo,data,titulo,programa,fonte,area,trecho}, os mais relevantes primeiro.',
-   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},membro:{type:'string',description:'nome de promotor(a) ou procurador(a) do MP-AP citado'},limite:{type:'number'}}},
+  {name:'buscar_acervo',description:'Busca vídeos e notícias do MP-AP por palavras (título e texto/transcrição) e filtros opcionais. Devolve total_encontrado e os itens {id,tipo,data,titulo,programa,fonte,area,trecho}, os mais relevantes primeiro. Sem teto de resultados: limite (padrão 25, até 300 por chamada; acima de 50 vem resumido) e a_partir para paginar — se vier proximo_a_partir, chame de novo com esse valor para ver os demais.',
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},membro:{type:'string',description:'nome de promotor(a) ou procurador(a) do MP-AP citado'},limite:{type:'number'},a_partir:{type:'number',description:'posição inicial (paginação)'}}},
    execute:(inp)=>{st('Buscando: '+[inp.termos,inp.tipo&&inp.tipo!=='todos'?inp.tipo:'',inp.programa,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
   {name:'ler_item',description:'Devolve o texto integral da notícia ou a transcrição do vídeo (até 4.000 caracteres) pelo id (ex.: "v12", "n345").',
    inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
@@ -2586,7 +2598,7 @@ semSearch();
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
   if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
-  else{input=REGRAS.replace(/Use as ferramentas.*?área\)\. /,'')+'\n\nItens encontrados para a pergunta (JSON):\n'+JSON.stringify(buscar({termos:q,limite:25}))+'\n\nPergunta: '+q+FIM;opts.cache=false;}
+  else{input=REGRAS.replace(/Use as ferramentas.*?área\)\. /,'')+'\n\nItens encontrados para a pergunta (JSON):\n'+JSON.stringify(buscar({termos:q,limite:50}))+'\n\nPergunta: '+q+FIM;opts.cache=false;}
   try{const {truncated}=await sample(input,opts);st(truncated?'Resposta cortada: faça uma pergunta mais específica.':'');}
   catch(e){if(e&&e.text&&e.code!=='refused')render(e.text);else if(e&&e.code==='refused')$('buscaIaOut').hidden=true;
    if(!e||e.code!=='cancelled')st(MSG[e&&e.code]||'Não foi possível responder agora. Tente de novo.');else st('Interrompido.');
@@ -2618,7 +2630,7 @@ semSearch();
  const MET=(typeof METRICS!=='undefined'&&METRICS)||{m:{},canal:{}};
  const noPeriodo=(d,inp)=>!(inp.de&&d<String(inp.de))&&!(inp.ate&&d>String(inp.ate));
  const contaPor=(arr,fn)=>{const k={};arr.forEach(x=>[].concat(fn(x)).forEach(v=>{if(v)k[v]=(k[v]||0)+1;}));return Object.entries(k).sort((a,b)=>b[1]-a[1]);};
- function videos(inp){const pr=fold(inp.programa);const ord=String(inp.ordenar||'visualizacoes');const lim=Math.min(Math.max(Number(inp.limite)||10,1),30);
+ function videos(inp){const pr=fold(inp.programa);const ord=String(inp.ordenar||'visualizacoes');
   const L=V.map((v,i)=>{const m=MET.m[v.id]||{};const vl=m.vl||m.v||0;return {id:'v'+i,titulo:v.t,data:iso(v.data),programa:v.prog,area:v.area,
    visualizacoes:m.v||0,curtidas:m.l||0,comentarios:m.c||0,engajamento_pct:(m.l&&vl>=30)?+(m.l/vl*100).toFixed(1):null};})
    .filter(o=>(!pr||fold(o.programa).includes(pr))&&noPeriodo(o.data,inp));
@@ -2627,25 +2639,25 @@ semSearch();
   const tot=L.reduce((a,o)=>a+o.visualizacoes,0);
   const porProg={};L.forEach(o=>{const p=porProg[o.programa]=porProg[o.programa]||{videos:0,visualizacoes:0};p.videos++;p.visualizacoes+=o.visualizacoes;});
   return {videos:L.length,visualizacoes_total:tot,media_por_video:L.length?Math.round(tot/L.length):0,
-   por_programa:Object.entries(porProg).map(([k,v])=>({programa:k,videos:v.videos,media_visualizacoes:Math.round(v.visualizacoes/v.videos)})).sort((a,b)=>b.media_visualizacoes-a.media_visualizacoes).slice(0,25),
-   lista:L.slice(0,lim)};}
+   por_programa:Object.entries(porProg).map(([k,v])=>({programa:k,videos:v.videos,media_visualizacoes:Math.round(v.visualizacoes/v.videos)})).sort((a,b)=>b.media_visualizacoes-a.media_visualizacoes),
+   ...iaPagina(L,{limite:inp.limite||10,a_partir:inp.a_partir},o=>o,o=>({id:o.id,titulo:o.titulo,data:o.data,visualizacoes:o.visualizacoes,curtidas:o.curtidas}))};}
  function canal(){const c=MET.canal||{};return {inscritos:c.inscritos,visualizacoes_canal:c.views_canal,videos_no_canal:c.videos_canal,
   curtidas_comentarios_inscritos_medidos_em:MET.gerado_em,visualizacoes_por_video_medidas_em:MET.views_em||MET.gerado_em,
   videos_no_acervo:V.length,noticias_no_acervo:N.length,materias_no_clipping:C.length,historico:(MET.hist||[]).slice(-12)};}
  function noticias(inp){const por=String(inp.por||'ano');const L=N.map(n=>({d:iso(n.data),area:n.area,cat:n.cat,antigo:!!n.fonte})).filter(o=>o.d&&noPeriodo(o.d,inp));
   const f={ano:o=>o.d.slice(0,4),mes:o=>o.d.slice(0,7),area:o=>o.area||'—',assunto:o=>o.cat||'(sem assunto)',portal:o=>o.antigo?'portal antigo (1998–2011)':'portal atual'}[por]||(o=>o.d.slice(0,4));
-  const r=contaPor(L,f);return {total:L.length,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-60):r.slice(0,30)};}
+  const r=contaPor(L,f);return {total:L.length,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-120):r};}
  function clipping(inp){const por=String(inp.por||'veiculo');const t=fold(inp.termos);
   const fo=String(inp.formato||'').replace('todos','');const isV=c=>/v[ií]deo/i.test(c.tipo||'');
   const L=C.filter(c=>noPeriodo(c.data||'',inp)&&(!t||fold(c.titulo+' '+c.resumo).includes(t))&&(!fo||(fo==='video')===isV(c)));
   const f={veiculo:c=>c.veiculo,ano:c=>(c.data||'').slice(0,4),mes:c=>(c.data||'').slice(0,7),area:c=>c.area||'—',membro:c=>c.membros||[],tipo:c=>c.tipo||'Matéria',formato:c=>isV(c)?'vídeo':'notícia'}[por]||(c=>c.veiculo);
   const r=contaPor(L,f);const rep=L.filter(c=>c.repercute).length;
-  return {total:L.length,repercutem_noticia_do_portal:rep,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-60):r.slice(0,30)};}
+  return {total:L.length,repercutem_noticia_do_portal:rep,por,serie:por==='mes'||por==='ano'?r.sort((a,b)=>a[0]<b[0]?-1:1).slice(-120):r};}
  function st(t){$('anIaSt').textContent=t;}
  const P={type:'object',properties:{}};
  const TOOLS=[
-  {name:'metricas_videos',description:'Métricas dos vídeos do canal: total, média por vídeo, média por programa e lista ordenada {id,titulo,data,programa,visualizacoes,curtidas,comentarios,engajamento_pct}. Filtros opcionais por programa e período.',
-   inputSchema:{type:'object',properties:{ordenar:{type:'string',enum:['visualizacoes','curtidas','comentarios','engajamento','data']},programa:{type:'string'},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string'},limite:{type:'number'}}},
+  {name:'metricas_videos',description:'Métricas dos vídeos do canal: total, média por vídeo, média por programa e lista ordenada (campo itens) {id,titulo,data,programa,visualizacoes,curtidas,comentarios,engajamento_pct}. Filtros opcionais por programa e período. Sem teto: limite (padrão 10, até 300 por chamada) e a_partir para paginar; se vier proximo_a_partir, chame de novo para ver os demais.',
+   inputSchema:{type:'object',properties:{ordenar:{type:'string',enum:['visualizacoes','curtidas','comentarios','engajamento','data']},programa:{type:'string'},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string'},limite:{type:'number'},a_partir:{type:'number'}}},
    execute:(i)=>{st('Calculando métricas dos vídeos…');return videos(i);}},
   {name:'resumo_canal',description:'Números gerais: inscritos, visualizações do canal, tamanho do acervo, datas de medição e histórico recente.',inputSchema:P,
    execute:()=>{st('Lendo o resumo do canal…');return canal();}},
@@ -2754,15 +2766,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
    let sc=termos.length?0:1;for(const w of termos){if(o.t.includes(w))sc+=3;if(o.r.includes(w))sc+=1;}
    if(termos.length&&sc<Math.max(1,Math.ceil(termos.length/2)))continue;out.push([sc,o]);}
   return out.sort((a,b)=>b[0]-a[0]||(a[1].d<b[1].d?-1:1));}
- function buscar(inp){const r=filtrar(inp);const lim=Math.min(Math.max(Number(inp.limite)||20,1),40);
-  return {total_encontrado:r.length,marcos:r.slice(0,lim).map(([,o])=>{const m=L[o.i];return {id:'m'+o.i,data:m.data,tipo:m.tipo,titulo:m.titulo,membros:m.membros||[],unidades:m.unidades||[],resumo:(m.res||'').slice(0,300)};})};}
+ function buscar(inp){const r=filtrar(inp);
+  return {total_encontrado:r.length,...iaPagina(r,{limite:inp.limite||20,a_partir:inp.a_partir},([,o])=>{const m=L[o.i];return {id:'m'+o.i,data:m.data,tipo:m.tipo,titulo:m.titulo,membros:m.membros||[],unidades:m.unidades||[],resumo:(m.res||'').slice(0,300)};},
+   ([,o])=>{const m=L[o.i];return {id:'m'+o.i,data:m.data,tipo:m.tipo,titulo:m.titulo};})};}
  function contar(inp){const por=String(inp.por||'tipo');const k={};
   for(const [,o] of filtrar(inp)){const m=L[o.i];const v=por==='ano'?m.data.slice(0,4):por==='decada'?m.data.slice(0,3)+'0s':m.tipo;k[v]=(k[v]||0)+1;}
   const e=Object.entries(k);return {total:e.reduce((a,x)=>a+x[1],0),por,contagem:por==='tipo'?e.sort((a,b)=>b[1]-a[1]):e.sort((a,b)=>a[0]<b[0]?-1:1)};}
  function st(t){$('lnIaSt').textContent=t;}
  const TOOLS=[
-  {name:'buscar_marcos',description:'Busca marcos da linha do tempo do MP-AP por palavras (título e resumo), categoria e período. Devolve total_encontrado e até 40 marcos {id,data,tipo,titulo,resumo}, em ordem de relevância e depois cronológica.',
-   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},membro:{type:'string',description:'nome do membro do MP-AP citado'},unidade:{type:'string',description:'unidade citada, ex.: Corregedoria-Geral, Ouvidoria, CAO da Infância, Promotoria de Santana'},limite:{type:'number'}}},
+  {name:'buscar_marcos',description:'Busca marcos da linha do tempo do MP-AP por palavras (título e resumo), categoria e período. Devolve total_encontrado e os marcos (campo itens) {id,data,tipo,titulo,resumo}, em ordem de relevância e depois cronológica. Sem teto: limite (padrão 20, até 300 por chamada) e a_partir para paginar; se vier proximo_a_partir, chame de novo para ver os demais.',
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},membro:{type:'string',description:'nome do membro do MP-AP citado'},unidade:{type:'string',description:'unidade citada, ex.: Corregedoria-Geral, Ouvidoria, CAO da Infância, Promotoria de Santana'},limite:{type:'number'},a_partir:{type:'number'}}},
    execute:(i)=>{st('Buscando marcos: '+[i.termos,i.tipo,i.de&&('desde '+i.de)].filter(Boolean).join(' · ')+'…');return buscar(i);}},
   {name:'contar_marcos',description:'Conta marcos, com os mesmos filtros de buscar_marcos, agrupando por "tipo", "ano" ou "decada".',
    inputSchema:{type:'object',properties:{por:{type:'string',enum:['tipo','ano','decada']},termos:{type:'string'},tipo:{type:'string'},de:{type:'string'},ate:{type:'string'}},required:['por']},
