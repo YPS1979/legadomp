@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><script>if(window.self!==window.top)document.documentElement.classList.add("emb");</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legado MP-AP</title>
@@ -532,6 +532,11 @@ body.dark .thumb{background:#1a2836}
  body.dark .nav .tab.active{color:#1d2733!important;background:#e0b400!important}
  .main{padding-bottom:84px}
  #linhaf{height:calc(100vh - 150px)!important;border-radius:12px!important}
+}
+/* celular dentro do app (quadro que cresce com a página): rola por dentro, para a barra de abas ficar fixa embaixo */
+@media(max-width:760px){
+ html.emb,html.emb body{height:100%;min-height:0;overflow:hidden}
+ html.emb .shell{height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 }
 .tl-s{display:none}
 @media(max-width:760px){.nav .tab .tl-l{display:none}.nav .tab .tl-s{display:block;line-height:1.1}.nav .tab{white-space:normal!important;padding:5px 1px!important}}
