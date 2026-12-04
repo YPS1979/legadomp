@@ -1912,15 +1912,16 @@ const SIGLAS={
  cnmp:['conselho nacional do ministerio publico'],
  ceaf:['centro de estudos e aperfeicoamento funcional'],
  eca:['estatuto da crianca e do adolescente'],
- caomulher:['centro de apoio operacional da mulher','cao da mulher'],
+ caomulher:['centro de apoio operacional da mulher','centro de apoio operacional de defesa da mulher','centro de apoio operacional a mulher','centro de apoio da mulher','centro de apoio a mulher','cao da mulher','cao mulher'],
+ caocriminal:['centro de apoio operacional criminal','centro de apoio operacional das promotorias criminais','centro de apoio operacional as promotorias criminais','centro de apoio as promotorias criminais','centro de apoio criminal','cao criminal','cao crim','caocrim'],
  nupia:['nucleo permanente de incentivo a autocomposicao'],
  caosaude:['centro de apoio operacional da saude','centro de apoio operacional de saude','centro de apoio operacional a saude','centro de apoio da saude','cao da saude','cao saude'],
  caomeioambiente:['centro de apoio operacional do meio ambiente','centro de apoio operacional de meio ambiente','centro de apoio operacional ao meio ambiente','centro de apoio do meio ambiente','cao do meio ambiente','cao meio ambiente','cao ma','caoma']
 };
-SIGLAS.caoma=SIGLAS.caomeioambiente;
+SIGLAS.caoma=SIGLAS.caomeioambiente;SIGLAS.caocrim=SIGLAS.caocriminal;
 const SIGLA_NOME={caoij:'Centro de Apoio Operacional da Infância e Juventude',gaeco:'Grupo de Atuação Especial de Combate ao Crime Organizado',
  pgj:'Procurador(a)/Procuradoria-Geral de Justiça',csmp:'Conselho Superior do MP',cpj:'Colégio de Procuradores',cnmp:'Conselho Nacional do MP',
- ceaf:'Centro de Estudos e Aperfeiçoamento Funcional',eca:'Estatuto da Criança e do Adolescente',caomulher:'Centro de Apoio Operacional da Mulher',
+ ceaf:'Centro de Estudos e Aperfeiçoamento Funcional',eca:'Estatuto da Criança e do Adolescente',caomulher:'Centro de Apoio Operacional da Mulher',caocriminal:'Centro de Apoio Operacional Criminal',caocrim:'Centro de Apoio Operacional Criminal',
  nupia:'Núcleo Permanente de Incentivo à Autocomposição',caosaude:'Centro de Apoio Operacional da Saúde',
  caomeioambiente:'Centro de Apoio Operacional do Meio Ambiente',caoma:'Centro de Apoio Operacional do Meio Ambiente'};
 // variantes da consulta: {words, frases (precisam aparecer juntas), frase (para destacar e achar o minuto), sigla}
@@ -1930,6 +1931,7 @@ function buscaVariantes(qRaw,words,qf){
  if(hif.length){const j=hif.map(h=>h.join(''));let q2=qf;hif.forEach((h,i)=>{q2=q2.replace(h.join(' '),j[i]);});
   vs.push({words:q2.split(' ').filter(w=>w.length>1),frases:[],frase:q2});}
  const junto=qf.replace(/ /g,'');
+ if(SIGLAS[junto]&&words.length>1){vs[0].frases=[qf+' '];if(!hif.length)vs.push({words:[junto],frases:[junto+' '],frase:junto});} // sigla digitada sem hífen: palavras juntas ("cao crim", não "cão" … "crime")
  if(SIGLAS[junto])SIGLAS[junto].forEach((x,i)=>vs.push({words:x.split(' ').filter(w=>w.length>1),frases:[x+' '],frase:x,sigla:i?null:SIGLA_NOME[junto]}));
  return vs;
 }
