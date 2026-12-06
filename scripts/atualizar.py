@@ -40,7 +40,7 @@ PADRAO = re.compile(r"^window\.(__[A-Z]+)=\(window\.__[A-Z]+\|\|\[\]\)\.concat\(
 def carregar():
     dados = {}
     for f in sorted(os.listdir(DADOS)):
-        if not f.endswith(".js") or f in ("meta.js", "linha.js"): continue
+        if not f.endswith(".js") or f in ("meta.js", "linha.js", "vetores.js"): continue
         txt = open(os.path.join(DADOS, f), encoding="utf-8").read()
         m = PADRAO.match(txt)
         if not m: raise SystemExit(f"formato inesperado em {f}")

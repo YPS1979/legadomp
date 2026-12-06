@@ -1495,9 +1495,9 @@ function semIndex(){
   if(d.segs&&d.segs.length){
    for(let i=0;i<d.segs.length;i+=40){
     const seg=d.segs.slice(i,i+40);
-    docs.push({k:'v',d,sec:seg[0][0],text:(i===0?d.t+' '+(d.tema||'')+' ':'')+seg.map(s=>s[1]).join(' ')});
+    docs.push({k:'v',d,j:i/40,sec:seg[0][0],text:(i===0?d.t+' '+(d.tema||'')+' ':'')+seg.map(s=>s[1]).join(' ')});
    }
-  }else docs.push({k:'v',d,sec:null,text:d.t+' '+(d.tema||'')+' '+(d.txt||d.resumo||'')});
+  }else docs.push({k:'v',d,j:0,sec:null,text:d.t+' '+(d.tema||'')+' '+(d.txt||d.resumo||'')});
  });
  NEWS.forEach(n=>{docs.push({k:'n',d:n,sec:null,text:n.titulo+' '+n.txt});});
  docs.forEach(doc=>{doc.f=bfold(doc.text);doc.ft=bfold((doc.k==='v'?doc.d.t:doc.d.titulo)||'');});
@@ -1852,6 +1852,43 @@ window.baixarIntegras=()=>{
   if(btn){btn.disabled=false;btn.innerHTML=orig;}
  },30);
 };
+// ---- busca por significado: vetores do acervo (dados/vetores.js, gerado por scripts/vetorizar.py: TF-IDF + SVD) ----
+// cada vídeo (em trechos), notícia e matéria do clipping é um vetor; a pergunta vira vetor pelas mesmas palavras.
+// O arquivo (~11 MB) só é baixado na primeira busca.
+let VET=null,VET_P=null;
+const VET_PARE=new Set('a agora ainda ali ano anos ao aos apos aqui as assim ate bem cada coisa coisas com como da das de dela dele deles dia dias do dos e ela elas ele eles em entao entre era essa esse esta estao estava este eu faz fazer feito foi foram gente ha hoje isso isto ja la lhe mais mas me mesmo meu minha muito na nao nas ne nem no nos nossa nosso num numa o onde ontem os ou outra outras outro outros para pela pelas pelo pelos pode podem por porque pra pro qual quando que quem sao se sem ser sera seu seus sim so sobre sua suas ta tambem te tem ter tinha tipo toda todas todo todos um uma umas uns vai vao vez vezes voce voces'.split(' '));
+function vetRadical(w){if(w.length>4){if(w.endsWith('oes')||w.endsWith('aes'))return w.slice(0,-3)+'ao';if(w.endsWith('ais'))return w.slice(0,-3)+'al';if(w.endsWith('eis'))return w.slice(0,-3)+'el';if(w.endsWith('ns'))return w.slice(0,-2)+'m';if(w.endsWith('s')&&!w.endsWith('ss'))return w.slice(0,-1);}return w;}
+function vetTokens(s){return (String(s||'').toLowerCase().normalize('NFD').replace(/[^\x00-\x7f]/g,'').match(/[a-z][a-z0-9]+/g)||[]).filter(w=>!VET_PARE.has(w)&&w.length>2).map(vetRadical);}
+function vetHash(s){let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function vetCarregar(){
+ if(VET)return Promise.resolve(VET);
+ if(VET_P)return VET_P;
+ VET_P=new Promise((ok,erro)=>{
+  const fim=()=>{try{const V=window.__VET;if(!V)throw 0;
+    const buf=x=>{const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;};
+    const k=V.k,tv=new Int8Array(buf(V.tv)),ts=new Float32Array(buf(V.ts)),dv=new Int8Array(buf(V.dv)),ds=new Float32Array(buf(V.ds)),h=new Uint32Array(buf(V.h));
+    const termo=new Map(V.termos.map((t,i)=>[t,i])),pos=new Map();for(let i=0;i<h.length;i++)pos.set(V.tipo[i]+':'+h[i],i);
+    VET={k,tv,ts,dv,ds,idf:V.idf,termo,pos};window.__VET=null;ok(VET);}catch(e){VET_P=null;erro(e);}};
+  if(window.__VET){fim();return;}
+  const sc=document.createElement('script');sc.src='dados/vetores.js';sc.onload=fim;sc.onerror=()=>{VET_P=null;erro(new Error('vetores indisponíveis'));};document.head.appendChild(sc);
+ });
+ return VET_P;
+}
+// vetor da pergunta (null se nenhuma palavra é conhecida)
+function vetConsulta(q){
+ if(!VET)return null;const {k,tv,ts,idf,termo}=VET,tf=new Map();
+ for(const w of vetTokens(q)){const i=termo.get(w);if(i!=null)tf.set(i,(tf.get(i)||0)+1);}
+ if(!tf.size)return null;
+ let n2=0;const pes=[];for(const [i,c] of tf){const w=(1+Math.log(c))*idf[i];pes.push([i,w]);n2+=w*w;}
+ const v=new Float32Array(k);for(const [i,w] of pes){const f=w/Math.sqrt(n2)*ts[i],o=i*k;for(let j=0;j<k;j++)v[j]+=f*tv[o+j];}
+ let n=0;for(let j=0;j<k;j++)n+=v[j]*v[j];n=Math.sqrt(n)||1;for(let j=0;j<k;j++)v[j]/=n;return v;
+}
+// tipo: 'v' (chave "idDoVideo#trecho"), 'n' (url da notícia), 'c' (url da matéria do clipping)
+function vetPos(tipo,chave){return VET?VET.pos.get(tipo+':'+vetHash(chave)):undefined;}
+function vetSim(qv,p){if(p==null)return -1;const {k,dv,ds}=VET,o=p*k;let s=0;for(let j=0;j<k;j++)s+=qv[j]*dv[o+j];return s*ds[p];}
+// fica só o que é parecido o bastante: acima do mínimo e perto do melhor resultado
+const VET_MIN=0.5,VET_REL=0.75,VET_MAX=40;
+function vetCorte(lista){if(!lista.length)return lista;lista.sort((a,b)=>b.s-a.s);const lim=Math.max(VET_MIN,lista[0].s*VET_REL);return lista.filter(x=>x.s>=lim);}
 function semSearch(){
  const qRaw=el('sq').value.trim();
  const out=el('sres'),st=el('sstats'),more=el('smore');
@@ -1906,11 +1943,24 @@ function semSearch(){
  });
  // expressão exata primeiro; dentro de cada grupo, do mais recente para o mais antigo (empate: maior relevância)
  const rows=Object.values(best).sort((a,b)=>(b.ph-a.ph)||(key(b.doc.d)-key(a.doc.d))||(b.sc-a.sc));
+ // busca por significado: itens que não têm as palavras, mas tratam do mesmo assunto (vêm depois, do mais parecido)
+ let semRows=[];
+ if(VET){const qv=vetConsulta(qRaw);
+  if(qv){const cand={};
+   idx.docs.forEach(doc=>{
+    if(semSrcCur&&doc.k!==semSrcCur)return;if(!progOk(doc))return;if(!dataOk(doc.d.data))return;
+    const gk=doc.k==='v'?'v:'+doc.d.id:'n:'+doc.d.url;if(best[gk])return;
+    const s=vetSim(qv,vetPos(doc.k,doc.k==='v'?doc.d.id+'#'+doc.j:doc.d.url));
+    if(s>0&&(!cand[gk]||s>cand[gk].s))cand[gk]={sc:0,doc,ph:0,frase:'',sem:1,s};
+   });
+   semRows=vetCorte(Object.values(cand)).slice(0,VET_MAX);}}
+ else vetCarregar().then(()=>{if(el('sq').value.trim()===qRaw)semSearch();}).catch(()=>{});
+ rows.push(...semRows);
  RES_FRASE=words.length>1?qf:'';
  RES_EXTRA=variantes.filter(v=>v.sigla).map(v=>v.sigla);
  if(!rows.length){st.innerHTML='<b>0</b> resultado(s)';out.innerHTML='<div class="sec empty">Nada encontrado'+(temPeriodo?' nesse período':'')+'. Tente outras palavras ou limpe os filtros.</div>';return;}
  RES_ALL=rows;RES_BASE=rows.slice();buscaMes='';RES_HL=[...new Set(variantes.flatMap(v=>v.words))].sort((a,b)=>b.length-a.length);
- RES_LABEL='resultado(s)'+(RES_EXTRA.length?' (inclui '+esc(RES_EXTRA.join('; '))+')':'')+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
+ RES_LABEL='resultado(s)'+(RES_EXTRA.length?' (inclui '+esc(RES_EXTRA.join('; '))+')':'')+(semRows.length?' · inclui '+semRows.length+' do mesmo assunto, encontrados pelo significado, no fim da lista':'')+(temPeriodo?' em '+esc(periodoLabel()):'')+(progSel?' · '+esc(progSel):'');
  renderMais();
 }
 // monta o card de um resultado (hl = termos a destacar; vazio quando é só filtro de período)
@@ -1987,6 +2037,7 @@ function marcar(raw,hl){
  for(const [i,j] of mk){if(i<last)continue;h+=esc(raw.slice(last,i))+'<mark>'+esc(raw.slice(i,j))+'</mark>';last=j;}
  return h+esc(raw.slice(last));
 }
+const VET_SELO='<span class="badge" title="Não tem as palavras digitadas, mas trata do mesmo assunto (busca por significado)">≈ pelo significado</span>';
 function cardHtml(r,hl){
  const d=r.doc.d,isV=r.doc.k==='v';
  // posição no texto original (norm preserva o tamanho; bfold não, por isso não serve aqui)
@@ -2000,11 +2051,11 @@ function cardHtml(r,hl){
   const min=secOk!=null?'<span class="go" title="'+(sx.aprox?'minuto aproximado (transcrição sem marcação de tempo)':'minuto da fala')+'">▶ '+(sx.aprox?'≈ ':'')+mmss(secOk)+'</span>':'';
   const abtn=`<div class="cbtns"><button class="abtn" onclick="autoResumo('${d.id}',this)">Resumo</button></div>`;
   return `<div class="card"><div class="crow">${thumb(d)}<div class="cbody"><h3><a href="${lk}" target="_blank" rel="noopener">${esc(d.t)}</a></h3>
-   <div class="meta"><span class="stype v">Vídeo</span><span class="badge">${esc(d.prog||'')}</span><span>${esc(d.data||'')}</span><span>${esc(d.dur||'')}</span>${d.segs?'<span class="badge g">tempo exato</span>':(d.txt?'<span class="badge g">transcrição</span>':'')}</div>
+   <div class="meta"><span class="stype v">Vídeo</span>${r.sem?VET_SELO:''}<span class="badge">${esc(d.prog||'')}</span><span>${esc(d.data||'')}</span><span>${esc(d.dur||'')}</span>${d.segs?'<span class="badge g">tempo exato</span>':(d.txt?'<span class="badge g">transcrição</span>':'')}</div>
    <div class="snip" onclick="window.open('${lk}','_blank')">${snip}${min}</div>${abtn}${relVideoHtml(d.id)}</div></div></div>`;
  }
  return `<div class="card"><div class="cbody"><h3><a href="${d.url}" target="_blank" rel="noopener">${esc(d.titulo)}</a></h3>
-  <div class="meta"><span class="stype n">Notícia</span><span>${esc(d.data||'')}</span><span>${d.fonte?'portal antigo mp.ap.gov.br (arquivo)':'portal mpap.mp.br'}</span></div>
+  <div class="meta"><span class="stype n">Notícia</span>${r.sem?VET_SELO:''}<span>${esc(d.data||'')}</span><span>${d.fonte?'portal antigo mp.ap.gov.br (arquivo)':'portal mpap.mp.br'}</span></div>
   <div class="snip" onclick="window.open('${d.url}','_blank')">${snip}… <span class="go">abrir notícia ↗</span></div>
   <div class="cbtns"><button class="abtn" onclick="toggleResumo(this,'n','${d.url.replace(/'/g,"\\'")}')">Resumo</button></div>${relNewsHtml(d.url)}</div></div>`;
 }
@@ -2390,6 +2441,7 @@ function renderClipping(){
   const sl=!!(ano||mesP||diaP);['clipini','clipfim'].forEach(i=>{el(i).disabled=sl;el(i).style.opacity=sl?.45:1;});}
  const memb=el('clipmembro').value, soFav=false, unid=el('clipunid')?el('clipunid').value:'';
  const ativo=!!(q||ano||mesP||diaP||fonte||ini||fim||areaC||memb||soFav||clipMes||clipFormato||clipTom||unid);
+ const semPool=[];
  const its=!ativo?[]:CLIPPING.filter(c=>{
   if(unid && !unidadesDe(c).has(unid))return false;
   if(!faixa&&ano && (c.data||'').slice(0,4)!==ano)return false;
@@ -2404,7 +2456,7 @@ function renderClipping(){
   if(fim && (c.data||'')>fim)return false;
   if(areaC && c.area!==areaC)return false;
   if(fonte && (c.veiculo||'G1')!==fonte)return false;
-  if(B && !clipCasa(c,B))return false;
+  if(B && !clipCasa(c,B)){semPool.push(c);return false;}
   return true;
  });
  // com busca por palavras: matérias com a expressão exata (ou a sigla por extenso) primeiro, mantendo a ordem por data
@@ -2421,8 +2473,15 @@ function renderClipping(){
    if(areaC && c.area!==areaC)return false;
    if(B && !clipCasa(c,B))return false;
    return true;}):its);
+ // busca por significado: matérias sem as palavras, mas do mesmo assunto, no fim da lista
+ const semC=new Set();
+ if(B&&q){if(VET){const qv=vetConsulta(q);
+   if(qv){const sel=vetCorte(semPool.map(c=>({c,s:vetSim(qv,vetPos('c',c.url))})).filter(x=>x.s>0)).slice(0,VET_MAX);
+    sel.forEach(x=>{semC.add(x.c.url);its.push(x.c);});}}
+  else vetCarregar().then(()=>{if(el('clipq').value.trim()===q)renderClipping();}).catch(()=>{});}
+ window.__clipSem=semC;
  const per=(ini||fim)?` · período ${ini?fmtBR(ini):'…'} a ${fim?fmtBR(fim):'…'}`:'';
- el('clipinfo').textContent=!ativo?'':`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${B&&B.sigla?' (inclui '+B.sigla+')':''}${clipTom?' · tom '+(clipTom==='sem'?'sem classificação':clipTom):''}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${!faixa&&(ano||mesP||diaP)?' · '+[diaP&&('dia '+(+diaP)),mesP&&MESES[+mesP-1],ano].filter(Boolean).join(' de '):''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${unid?' · '+unid:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}`;
+ el('clipinfo').textContent=!ativo?'':`${its.length} ${clipFormato==='video'?'vídeo(s)':clipFormato==='noticia'?'notícia(s)':'item(ns)'}${B&&B.sigla?' (inclui '+B.sigla+')':''}${clipTom?' · tom '+(clipTom==='sem'?'sem classificação':clipTom):''}${fonte?' · '+fonte:''}${areaC?' · '+areaC:''}${!faixa&&(ano||mesP||diaP)?' · '+[diaP&&('dia '+(+diaP)),mesP&&MESES[+mesP-1],ano].filter(Boolean).join(' de '):''}${clipMes?' · '+clipMes.split('-').reverse().join('/'):''}${memb?' · '+memb:''}${unid?' · '+unid:''}${soFav?' · favoritos':''}${per}${q?' com "'+el('clipq').value.trim()+'"':''}${semC.size?' (inclui '+semC.size+' do mesmo assunto, encontrados pelo significado, no fim da lista)':''}`;
  CLIP_N=Math.min(CLIP_PAG,its.length);
  renderClipLista(its.slice(0,CLIP_N),B);
  renderClipMais(its,B);
@@ -2457,7 +2516,7 @@ function cardsClip(its,q){
     <div style="min-width:0">
      <button class="clipstar${clipFav.has(c.url)?' on':''}" title="${clipFav.has(c.url)?'Remover dos favoritos':'Marcar como favorito'}" onclick="toggleFav(this,'${esc(c.url)}')">★</button>
      <a href="${esc(c.url)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--blue-d);text-decoration:none">${esc(c.titulo)}</a>
-     <div class="tag" style="margin:3px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${fmtClip(c)==='video'?'<span class="stype v">Vídeo</span>':'<span class="stype n">Notícia</span>'}${c.tom?`<span class="stom ${c.tom}" title="Tom em relação ao MP-AP${c.tomj?': '+esc(c.tomj):''}">${c.tom}</span>`:''}<span>${fmtBR(c.data)} · ${esc(c.veiculo||'G1')}${c.tipo?' · '+esc(c.tipo):''}</span></div>
+     <div class="tag" style="margin:3px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${fmtClip(c)==='video'?'<span class="stype v">Vídeo</span>':'<span class="stype n">Notícia</span>'}${window.__clipSem&&window.__clipSem.has(c.url)?VET_SELO:''}${c.tom?`<span class="stom ${c.tom}" title="Tom em relação ao MP-AP${c.tomj?': '+esc(c.tomj):''}">${c.tom}</span>`:''}<span>${fmtBR(c.data)} · ${esc(c.veiculo||'G1')}${c.tipo?' · '+esc(c.tipo):''}</span></div>
      <div style="font-size:13px;line-height:1.45">${esc(c.resumo||'')}</div>
      ${c.repercute?`<div class="clipmemb tag"><b>Repercutiu:</b> <a href="${esc(c.repercute.url)}" target="_blank" rel="noopener">${esc(c.repercute.titulo)}</a> <span style="opacity:.7">(portal, ${esc(c.repercute.data||'')})</span></div>`:''}
      ${(c.membros&&c.membros.length)?`<div class="clipmemb tag"><b>Citados:</b> ${esc(c.membros.join(' · '))}</div>`:''}
@@ -2543,6 +2602,12 @@ function iaPagina(lista,inp,completo,resumido){
    return {id:o.i,data:c.data,veiculo:c.veiculo,formato:o.f==='video'?'vídeo':'notícia',tom:c.tom||'sem classificação',titulo:c.titulo,area:c.area||'',membros:c.membros||[],resumo:(c.resumo||'').slice(0,240)};},
    ([sc,o])=>{const c=C[o.i];return {id:o.i,data:c.data,veiculo:c.veiculo,tom:c.tom||'',titulo:c.titulo};})};
  }
+ function porSignificado(inp){if(!VET)return {erro:'vetores indisponíveis agora; use buscar_materias'};
+  const qv=vetConsulta(String(inp.pergunta||''));if(!qv)return {total_encontrado:0,aviso:'nenhuma palavra da pergunta aparece no clipping; use buscar_materias'};
+  const de=String(inp.de||''),ate=String(inp.ate||''),r=[];
+  C.forEach((c,i)=>{if(de&&(c.data||'')<de)return;if(ate&&(c.data||'')>ate)return;const s=vetSim(qv,vetPos('c',c.url));if(s>=VET_MIN)r.push([s,i]);});
+  r.sort((a,b)=>b[0]-a[0]);const top=r.slice(0,Math.min(100,Number(inp.limite)||25));
+  return {total_encontrado:r.length,itens:top.map(([s,i])=>{const c=C[i];return {id:i,data:c.data,veiculo:c.veiculo,titulo:c.titulo,tom:c.tom||'sem classificação',similaridade:+s.toFixed(2),resumo:(c.resumo||'').slice(0,240)};})};}
  function ler(inp){const c=C[Number(inp.id)];if(!c)throw new Error('id inexistente');
   return {id:Number(inp.id),data:c.data,veiculo:c.veiculo,titulo:c.titulo,area:c.area||'',membros:c.membros||[],texto:(c.texto||c.resumo||'').slice(0,3500)};}
  function contar(inp){const por=String(inp.por||'veiculo');
@@ -2561,7 +2626,7 @@ function iaPagina(lista,inp,completo,resumido){
  const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta, as matérias ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
  const REGRAS=IDIOMA+' Você é o assistente de pesquisa do clipping do Ministério Público do Amapá (MP-AP), da Assessoria de Comunicação. '
   +'O clipping tem '+C.length+' matérias da imprensa sobre o MP-AP (notícias escritas e reportagens em vídeo; filtre com formato). Cada matéria classificada tem um tom em relação ao MP-AP (positivo, neutro ou negativo; filtre e conte com tom; matérias recém-chegadas podem estar momentaneamente sem classificação), de '+anos[0]+' a '+anos[anos.length-1]+', das fontes: '+fontes+'. '
-  +'Use as ferramentas buscar_materias (busca por palavras e filtros), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
+  +'Use as ferramentas buscar_materias (busca por palavras e filtros), buscar_materias_por_significado (acha o mesmo assunto com outras palavras), ler_materia (texto integral) e contar_materias (totais por veículo, ano, área ou membro). '
   +'Datas no formato AAAA-MM-DD. Não há limite de resultados: para análises completas use os totais exatos das ferramentas de contagem e pagine a busca (a_partir/proximo_a_partir) até ver todos os itens relevantes, em vez de parar nos primeiros. Faça quantas buscas precisar com palavras diferentes e sinônimos. '
   +'Responda em português do Brasil, de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no clipping. '
   +'Cite cada matéria usada escrevendo [#id] logo após a informação (ex.: [#123]); não invente ids nem links. Não use tabelas.';
@@ -2569,6 +2634,9 @@ function iaPagina(lista,inp,completo,resumido){
   {name:'buscar_materias',description:'Busca matérias do clipping por palavras (no título, resumo e texto) e filtros opcionais. Devolve total_encontrado e os itens {id,data,veiculo,titulo,area,membros,resumo}, os mais relevantes primeiro. Sem teto de resultados: limite (padrão 25, até 300 por chamada; acima de 50 vem resumido) e a_partir para paginar — se vier proximo_a_partir, chame de novo com esse valor para ver os demais.',
    inputSchema:{type:'object',properties:{tom:{type:'string',enum:['positivo','neutro','negativo','sem','todos'],description:'tom da matéria em relação ao MP-AP (sem = ainda não classificada)'},termos:{type:'string',description:'palavras-chave'},de:{type:'string',description:'data inicial AAAA-MM-DD'},ate:{type:'string',description:'data final AAAA-MM-DD'},veiculo:{type:'string'},area:{type:'string',description:'área CNMP, ex.: Saúde, Criminal, Meio Ambiente'},membro:{type:'string',description:'nome de promotor ou procurador citado'},formato:{type:'string',enum:['noticia','video','todos'],description:'notícia escrita ou reportagem em vídeo'},limite:{type:'number'},a_partir:{type:'number',description:'posição inicial (paginação)'}}},
    execute:(inp)=>{st('Buscando: '+[inp.termos,inp.veiculo,inp.area,inp.membro,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
+  {name:'buscar_materias_por_significado',description:'Busca por significado (vetores do clipping): acha matérias que tratam do assunto da pergunta mesmo sem usar as mesmas palavras (sinônimos e termos relacionados). Use junto com buscar_materias para não perder matérias. Devolve total_encontrado e itens {id,data,veiculo,titulo,tom,similaridade (0 a 1),resumo}, do mais parecido para o menos.',
+   inputSchema:{type:'object',properties:{pergunta:{type:'string',description:'o assunto, em linguagem natural'},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},limite:{type:'number',description:'até 100 (padrão 25)'}},required:['pergunta']},
+   execute:(inp)=>{st('Buscando pelo significado: '+(inp.pergunta||'')+'…');return porSignificado(inp);}},
   {name:'ler_materia',description:'Devolve o texto integral (até 3.500 caracteres) de uma matéria pelo id.',
    inputSchema:{type:'object',properties:{id:{type:'number'}},required:['id']},
    execute:(inp)=>{st('Lendo a matéria #'+inp.id+'…');return ler(inp);}},
@@ -2592,7 +2660,7 @@ function iaPagina(lista,inp,completo,resumido){
  let ctl=null,sample=null,podeTools=false;
  async function perguntar(){
   const q=$('clipIaQ').value.trim();if(!sample){st('O Perguntar ao Claude só funciona com o painel aberto no claude.ai, no navegador do computador (Chrome, Edge ou Safari), com a sua conta. Nesta forma de visualização o recurso não está disponível.');return;}if(!q){st('Escreva a pergunta.');return;}
-  ctl=new AbortController();$('clipIaGo').disabled=true;$('clipIaStop').hidden=false;st('Pensando…');$('clipIaOut').hidden=true;
+  ctl=new AbortController();$('clipIaGo').disabled=true;$('clipIaStop').hidden=false;st('Pensando…');if(!VET){st('Carregando a busca por significado…');try{await vetCarregar();}catch(e){}st('Pensando…');}$('clipIaOut').hidden=true;
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
@@ -2650,6 +2718,15 @@ function iaPagina(lista,inp,completo,resumido){
   return {total_encontrado:r.length,...iaPagina(r,inp,([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,
    programa:o.programa||undefined,fonte:o.fonte,area:o.area,trecho:trecho(o,termos)}),
    ([sc,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined}))};}
+ function porSignificado(inp){if(!VET)return {erro:'vetores indisponíveis agora; use buscar_acervo'};
+  const qv=vetConsulta(String(inp.pergunta||''));if(!qv)return {total_encontrado:0,aviso:'nenhuma palavra da pergunta aparece no acervo; use buscar_acervo'};
+  const tipo=String(inp.tipo||''),de=String(inp.de||''),ate=String(inp.ate||''),r=[];
+  ITENS.forEach(o=>{if(tipo==='video'&&o.tipo!=='video')return;if(tipo==='noticia'&&o.tipo!=='noticia')return;if(de&&o.data<de)return;if(ate&&o.data>ate)return;
+   let s=-1;if(o.tipo==='video'){const id=V[+o.id.slice(1)].id;for(let j=0;;j++){const p=vetPos('v',id+'#'+j);if(p==null)break;s=Math.max(s,vetSim(qv,p));}}
+   else s=vetSim(qv,vetPos('n',o.url));
+   if(s>=VET_MIN)r.push([s,o]);});
+  r.sort((a,b)=>b[0]-a[0]);const top=r.slice(0,Math.min(100,Number(inp.limite)||25));
+  return {total_encontrado:r.length,itens:top.map(([s,o])=>({id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined,similaridade:+s.toFixed(2),trecho:(o.texto||o.resumo||'').slice(0,240)}))};}
  function ler(inp){const o=POR_ID[String(inp.id)];if(!o)throw new Error('id inexistente');
   return {id:o.id,tipo:o.tipo,data:o.data,titulo:o.titulo,programa:o.programa||undefined,area:o.area,duracao:o.dur||undefined,
    texto:(o.texto||o.resumo||'(sem transcrição)').slice(0,4000)};}
@@ -2659,7 +2736,7 @@ function iaPagina(lista,inp,completo,resumido){
  const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
  const REGRAS=IDIOMA+' Você é o assistente de pesquisa do acervo de comunicação do Ministério Público do Amapá (MP-AP). '
   +'O acervo tem '+V.length+' vídeos do canal @CanalMPAP no YouTube (com transcrição na maioria) e '+N.length+' notícias do portal do MP-AP (mpap.mp.br, desde 2013, e o portal antigo mp.ap.gov.br, 1998–2011). '
-  +'Use as ferramentas buscar_acervo (busca por palavras e filtros; tipo "video" ou "noticia"), ler_item (texto integral ou transcrição) e contar_acervo (totais por tipo, ano, programa ou área). '
+  +'Use as ferramentas buscar_acervo (busca por palavras e filtros; tipo "video" ou "noticia"), buscar_por_significado (acha o mesmo assunto com outras palavras), ler_item (texto integral ou transcrição) e contar_acervo (totais por tipo, ano, programa ou área). '
   +'Datas no formato AAAA-MM-DD. Não há limite de resultados: para análises completas use os totais exatos das ferramentas de contagem e pagine a busca (a_partir/proximo_a_partir) até ver todos os itens relevantes, em vez de parar nos primeiros. Faça quantas buscas precisar, com sinônimos. '
   +'Responda de forma objetiva, só com base no que as ferramentas devolverem; se não encontrar, diga que não encontrou no acervo. '
   +'Cite cada vídeo ou notícia usado escrevendo [#id] logo após a informação (ex.: [#v12] ou [#n345]); não invente ids nem links. Não use tabelas.';
@@ -2668,6 +2745,9 @@ function iaPagina(lista,inp,completo,resumido){
   {name:'buscar_acervo',description:'Busca vídeos e notícias do MP-AP por palavras (título e texto/transcrição) e filtros opcionais. Devolve total_encontrado e os itens {id,tipo,data,titulo,programa,fonte,area,trecho}, os mais relevantes primeiro. Sem teto de resultados: limite (padrão 25, até 300 por chamada; acima de 50 vem resumido) e a_partir para paginar — se vier proximo_a_partir, chame de novo com esse valor para ver os demais.',
    inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},programa:{type:'string',description:'programa do canal, ex.: Radar MP, Jornal MP-AP'},area:{type:'string',description:'área CNMP'},membro:{type:'string',description:'nome de promotor(a) ou procurador(a) do MP-AP citado'},limite:{type:'number'},a_partir:{type:'number',description:'posição inicial (paginação)'}}},
    execute:(inp)=>{st('Buscando: '+[inp.termos,inp.tipo&&inp.tipo!=='todos'?inp.tipo:'',inp.programa,inp.de&&('desde '+inp.de)].filter(Boolean).join(' · ')+'…');return buscar(inp);}},
+  {name:'buscar_por_significado',description:'Busca por significado (vetores do acervo): acha vídeos e notícias que tratam do assunto da pergunta mesmo sem usar as mesmas palavras (sinônimos e termos relacionados). Use junto com buscar_acervo para não perder itens. Devolve total_encontrado e itens {id,tipo,data,titulo,similaridade (0 a 1),trecho}, do mais parecido para o menos.',
+   inputSchema:{type:'object',properties:{pergunta:{type:'string',description:'o assunto, em linguagem natural'},tipo:{type:'string',enum:['video','noticia','todos']},de:{type:'string',description:'AAAA-MM-DD'},ate:{type:'string',description:'AAAA-MM-DD'},limite:{type:'number',description:'até 100 (padrão 25)'}},required:['pergunta']},
+   execute:(inp)=>{st('Buscando pelo significado: '+(inp.pergunta||'')+'…');return porSignificado(inp);}},
   {name:'ler_item',description:'Devolve o texto integral da notícia ou a transcrição do vídeo (até 4.000 caracteres) pelo id (ex.: "v12", "n345").',
    inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
    execute:(inp)=>{st('Lendo '+inp.id+'…');return ler(inp);}},
@@ -2687,7 +2767,7 @@ function iaPagina(lista,inp,completo,resumido){
   prompt_too_large:'A pesquisa ficou grande demais. Faça uma pergunta mais específica.'};
  let ctl=null,sample=null,podeTools=false;
  async function perguntar(){const q=$('buscaIaQ').value.trim();if(!sample){st('O Perguntar ao Claude só funciona com o painel aberto no claude.ai, no navegador do computador (Chrome, Edge ou Safari), com a sua conta. Nesta forma de visualização o recurso não está disponível.');return;}if(!q){st('Escreva a pergunta.');return;}
-  ctl=new AbortController();$('buscaIaGo').disabled=true;$('buscaIaStop').hidden=false;st('Pensando…');$('buscaIaOut').hidden=true;
+  ctl=new AbortController();$('buscaIaGo').disabled=true;$('buscaIaStop').hidden=false;st('Pensando…');if(!VET){st('Carregando a busca por significado…');try{await vetCarregar();}catch(e){}st('Pensando…');}$('buscaIaOut').hidden=true;
   const FIM='\n\nLembrete: responda somente em português do Brasil.';
   let input,opts={signal:ctl.signal,onText:({text})=>{render(text);st('Escrevendo…');}};
   if(podeTools){input=REGRAS+'\n\nPergunta: '+q+FIM;opts.tools=TOOLS;}
