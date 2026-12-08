@@ -40,7 +40,8 @@ SELECAO = [
     ("Membros e servidores do Ministério Público são apresentados ao novo sistema processual", "Inovação"),
 ]
 ICONE = {"Corregedoria-Geral": "⚖", "Institucional": "●", "Remoção e promoção": "⇄", "Inovação": "✦",
-         "Concursos": "✍", "Reconhecimento": "★", "Eleições do PGJ": "☑", "Posses": "✒", "Memorial": "⌂"}
+         "Concursos": "✍", "Reconhecimento": "★", "Eleições do PGJ": "☑", "Posses": "✒", "Memorial": "⌂",
+         "Ouvidoria": "☏"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]
 LI_RE = re.compile(r'<li class="(mes|marco [a-z]+)"[^>]*>.*?</li>', re.S)

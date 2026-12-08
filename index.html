@@ -989,7 +989,7 @@ body.dark .stom.positivo{background:rgba(60,170,110,.2);color:#9fe0bb}body.dark 
 
    <div class="man-sec">
     <h3><span class="man-n">4</span> Linha do Tempo — a memória institucional</h3>
-    <p>Os marcos do MP-AP desde 1991, ano a ano: posses, eleições do PGJ, remoções e promoções, Corregedoria-Geral, concursos, atos institucionais, inovação, reconhecimentos e os registros do Memorial — inclusive marcos de 1998 a 2011 tirados do portal antigo.</p>
+    <p>Os marcos do MP-AP desde 1991, ano a ano: posses, eleições do PGJ, remoções e promoções, Corregedoria-Geral, Ouvidoria, concursos, atos institucionais, inovação, reconhecimentos e os registros do Memorial — inclusive marcos de 1998 a 2011 tirados do portal antigo.</p>
     <ul class="man-list">
      <li><b>Palavra, Pesquisar e Limpar</b> — a caixa de palavras procura no título e no resumo dos marcos (Enter ou Pesquisar); Limpar zera todos os filtros.</li>
      <li><b>Categoria, Membro e Unidade</b> — os filtros ficam logo abaixo da caixa de palavras, e mostram quantos marcos aparecem (ex.: “50 de 300 marcos”). Filtram por categoria, por membro do MP-AP citado e por unidade citada (Promotorias, CAOs, Corregedoria, Ouvidoria, GAECO e outras), combinados; <b>Limpar</b> volta a mostrar tudo. A régua de anos e décadas leva direto ao período. Membros e unidades são reconhecidos no título, no resumo e no texto da notícia ligada ao marco, inclusive com nomes completos (ex.: “Ivana Lúcia Franco Cei”).</li>
@@ -2948,7 +2948,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  function st(t){$('lnIaSt').textContent=t;}
  const TOOLS=[
   {name:'buscar_marcos',description:'Busca marcos da linha do tempo do MP-AP por palavras (título e resumo), categoria e período. Devolve total_encontrado e os marcos (campo itens) {id,data,tipo,titulo,resumo}, em ordem de relevância e depois cronológica. Sem teto: limite (padrão 20, até 300 por chamada) e a_partir para paginar; se vier proximo_a_partir, chame de novo para ver os demais.',
-   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},membro:{type:'string',description:'nome do membro do MP-AP citado'},unidade:{type:'string',description:'unidade citada, ex.: Corregedoria-Geral, Ouvidoria, CAO da Infância, Promotoria de Santana'},limite:{type:'number'},a_partir:{type:'number'}}},
+   inputSchema:{type:'object',properties:{termos:{type:'string'},tipo:{type:'string',description:'categoria: Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Ouvidoria, Concursos, Inovação, Reconhecimento, Institucional, Memorial'},de:{type:'string',description:'AAAA ou AAAA-MM-DD'},ate:{type:'string',description:'AAAA ou AAAA-MM-DD'},membro:{type:'string',description:'nome do membro do MP-AP citado'},unidade:{type:'string',description:'unidade citada, ex.: Corregedoria-Geral, Ouvidoria, CAO da Infância, Promotoria de Santana'},limite:{type:'number'},a_partir:{type:'number'}}},
    execute:(i)=>{st('Buscando marcos: '+[i.termos,i.tipo,i.de&&('desde '+i.de)].filter(Boolean).join(' · ')+'…');return buscar(i);}},
   {name:'contar_marcos',description:'Conta marcos, com os mesmos filtros de buscar_marcos, agrupando por "tipo", "ano" ou "decada".',
    inputSchema:{type:'object',properties:{por:{type:'string',enum:['tipo','ano','decada']},termos:{type:'string'},tipo:{type:'string'},de:{type:'string'},ate:{type:'string'}},required:['por']},
@@ -2957,7 +2957,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  const anos=L.map(m=>m.data.slice(0,4)).sort();
  const IDIOMA='IDIOMA OBRIGATÓRIO: escreva toda a resposta em português do Brasil, mesmo que a pergunta ou os resultados das ferramentas estejam em outra língua. Não escreva em inglês.';
  const REGRAS=IDIOMA+' Você é o assistente de memória institucional do Ministério Público do Amapá (MP-AP). '
-  +'A linha do tempo tem '+L.length+' marcos de '+(anos[0]||'')+' a '+(anos[anos.length-1]||'')+', nas categorias Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Concursos, Inovação, Reconhecimento, Institucional e Memorial (marcos do Memorial do MP-AP têm só o ano). '
+  +'A linha do tempo tem '+L.length+' marcos de '+(anos[0]||'')+' a '+(anos[anos.length-1]||'')+', nas categorias Posses, Eleições do PGJ, Remoção e promoção, Corregedoria-Geral, Ouvidoria, Concursos, Inovação, Reconhecimento, Institucional e Memorial (marcos do Memorial do MP-AP têm só o ano). '
   +'Use as ferramentas buscar_marcos e contar_marcos; faça várias buscas com sinônimos se preciso. '
   +'Responda de forma objetiva e, quando fizer sentido, em ordem cronológica, só com base nos marcos encontrados; se não encontrar, diga que o tema não está na linha do tempo. '
   +'Cite cada marco usado escrevendo [#id] logo depois (ex.: [#m12]); não invente ids nem links. Não use tabelas.';
