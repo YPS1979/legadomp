@@ -102,7 +102,7 @@ def main():
     news = {n["titulo"]: n for n in A.carregar()["__NEWS"] if n.get("fonte")}
 
     # remove inserções anteriores deste script
-    h = re.sub(r'<li class="marco [a-z]+" data-tipo="[^"]+" data-origem="arquivo">.*?</li>', "", h, flags=re.S)
+    h = re.sub(r'<li class="marco [a-z]+" data-tipo="[^"]+" data-origem="arquivo"[^>]*>.*?</li>', "", h, flags=re.S)
 
     novos = collections.defaultdict(list)
     for i, (titulo, tipo) in enumerate(SELECAO):
