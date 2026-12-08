@@ -28,8 +28,8 @@ SELECAO = [
     ("Governador Waldez Góes nomeia promotor Paulo Celso Ramos como procurador-geral de Justiça do MP-AP, para o biênio 2023/2025", PGJ),
     ("Colégio de Procuradores define data para escolha do PGJ do Amapá para biênio 2025-2027", PGJ),
     ("Comissão Eleitoral valida sistema Votus e conclui procedimentos para eleição da lista tríplice do MP-AP", PGJ),
-    ("MP-AP define lista tríplice para escolha do procurador-geral de justiça no biênio 2027-2029", PGJ),
     ("Alexandre Monteiro é reconduzido ao cargo de procurador-geral de justiça do MP-AP", PGJ),
+    ("MP-AP define lista tríplice para escolha do procurador-geral de justiça no biênio 2027-2029", PGJ),
     # corregedor-geral
     ("Colégio de Procuradores elege Corregedor-Geral do MP-AP para o biênio 2021/2023", CG),
     ("Ivana Cei e Jair Quintas são empossados para dirigir o MP-AP no biênio 2021-2023", CG),
