@@ -1733,6 +1733,7 @@ function renderTLBusca(){
  }).join('');
 }
 window.boletimBusca=()=>{
+ if(!TXT_OK){TXT_P.then(()=>window.boletimBusca());return;}
  if(!RES_ALL.length){alert('Faça uma pesquisa ou escolha um filtro para exportar.');return;}
  const hoje=new Date().toLocaleDateString('pt-BR');
  const termo=(el('sq').value||'').trim();
@@ -1744,13 +1745,14 @@ window.boletimBusca=()=>{
    titulo:isV?d.t:d.titulo,
    meta:(d.data||'')+(isV&&d.prog?' · '+d.prog:'')+(isV&&d.dur?' · '+d.dur:'')+(d.area?' · '+d.area:''),
    resumo:extractSummary(txt,isV?d.resumo:'').resumo,
-   link:isV?((()=>{const sx=secExato(d,RES_HL,r.doc.sec,r.frase).sec;return sx!=null?dlink(d,sx):d.link;})()):d.url});
+   link:isV?((()=>{const sx=secExato(d,RES_HL,r.doc.sec,r.frase).sec;return sx!=null?dlink(d,sx):d.link;})()):d.url,
+   rotLink:isV?'Vídeo completo:':'Matéria completa:'});
  });
  const corpo=Object.keys(grupos).filter(k=>grupos[k].length).map(k=>
   `<h2>${esc(k)} <span class="qt">${grupos[k].length}</span></h2>`+
   grupos[k].map(it=>`<article><h3>${esc(it.titulo)}</h3>
-    <div class="meta">${esc(it.meta)}</div><p>${esc(it.resumo||'')}</p>
-    <div class="lnk">${esc(it.link||'')}</div></article>`).join('')).join('');
+    <div class="meta">${esc(it.meta)}</div><p><span class="rot">Resumo:</span> ${esc(it.resumo||'(sem texto disponível para resumir)')}</p>
+    ${it.link?`<div class="lnk"><span class="rot">${it.rotLink}</span> <a href="${esc(it.link)}">${esc(it.link)}</a></div>`:''}</article>`).join('')).join('');
  const w=window.open('','_blank');
  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Acervo MP-AP — ${hoje}</title>
  <style>@page{margin:18mm 15mm}
@@ -1764,10 +1766,14 @@ window.boletimBusca=()=>{
   article{page-break-inside:avoid;margin-bottom:13px;padding-left:11px;border-left:3px solid #e3edf5}
   h3{font-size:13.5px;margin:0 0 3px}.meta{font-size:11px;color:#5a6e82;margin-bottom:4px}
   p{margin:0 0 4px;text-align:justify}.lnk{font-size:10px;color:#7a8b9c;word-break:break-all}
+  .lnk a{color:#0070b0;text-decoration:none}.rot{font-weight:700;color:#0a4f7a}.lnk .rot{word-break:normal}
+  .cap{display:flex;align-items:center;gap:18px}.cap-tx{flex:1;min-width:0}
+  .logo-mp{flex:none;background:#fff;border-radius:10px;padding:7px 9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .logo-mp img{display:block;width:104px;height:auto}
  </style></head><body>
- <div class="cap"><div class="k">Assessoria de Comunicação · Ministério Público do Amapá</div>
+ <div class="cap">${mpLogo()?`<div class="logo-mp"><img src="${mpLogo()}" alt="Ministério Público do Estado do Amapá"></div>`:''}<div class="cap-tx"><div class="k">Assessoria de Comunicação</div>
   <h1>Legado MP-AP</h1>
-  <div class="s">${RES_ALL.length} item(ns)${termo?' · pesquisa: “'+esc(termo)+'”':''} · gerado em ${hoje}</div></div>
+  <div class="s">${RES_ALL.length} item(ns)${termo?' · pesquisa: “'+esc(termo)+'”':''} · gerado em ${hoje}</div></div></div>
  ${corpo}</body></html>`);
  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
 };
@@ -1805,10 +1811,9 @@ window.baixarResumos=()=>{
    L.push('   Tipo: '+(isV?'Vídeo (YouTube)':(d.fonte?'Notícia (portal antigo mp.ap.gov.br)':'Notícia (portal mpap.mp.br)'))+'   |   Data: '+(d.data||'—')
         +(isV&&d.prog?'   |   Programa: '+d.prog:'')+(isV&&d.dur?'   |   Duração: '+d.dur:'')
         +(d.area?'   |   Área: '+d.area:''));
-   L.push('   Link: '+link+(isV&&_sx!=null?'   (trecho aos '+mmss(_sx)+')':''));
-   L.push('');
    L.push('   RESUMO: '+(rs.resumo||'(sem texto disponível para resumir)'));
    if(rs.top&&rs.top.length)L.push('   Tópicos: '+rs.top.join(', '));
+   L.push('   '+(isV?'VÍDEO COMPLETO: ':'MATÉRIA COMPLETA: ')+link+(isV&&_sx!=null?'   (abre no trecho aos '+mmss(_sx)+')':''));
    L.push('');
    L.push('-'.repeat(78));
    L.push('');
