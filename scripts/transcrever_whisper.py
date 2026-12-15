@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Transcreve com o Whisper os vídeos do canal @CanalMPAP que estão sem transcrição
-(sem legenda no YouTube). Roda no Mac: baixa só o áudio de cada vídeo, transcreve
+(sem legenda no YouTube) e os vídeos do YouTube que estão no clipping (canais de TV). Roda no Mac: baixa só o áudio de cada vídeo, transcreve
 em português e grava entrada/transcricoes/<id>.txt, enviando ao GitHub a cada poucos
 vídeos. O agendamento na nuvem incorpora esses arquivos ao painel
 (scripts/incorporar_transcricoes.py).
@@ -89,6 +89,12 @@ def limpar(t):
     return t
 
 
+def yt_id(url):
+    """id do vídeo num endereço do YouTube (watch?v=, youtu.be/, shorts/, live/); vazio se não for"""
+    m = re.search(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})", url or "")
+    return m.group(1) if m else ""
+
+
 def git(*a):
     return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True)
 
@@ -115,6 +121,12 @@ def main():
     else:
         pend = [x for x in A.carregar()["__RAW"]
                 if not (x.get("txt") or "").strip() and x["id"] not in feitos]
+        # vídeos do YouTube no clipping (TV Equinócio, NC TV, TV Diário): transcreve o que é falado
+        vistos = {x["id"] for x in pend} | feitos
+        for c in A.carregar()["__CLIPPING"]:
+            vid = yt_id(c.get("url"))
+            if vid and vid not in vistos and not c.get("fala"):
+                pend.append({"id": vid, "t": "[clipping] " + (c.get("titulo") or ""), "ds": 0}); vistos.add(vid)
     pend.sort(key=lambda x: int(x.get("ds") or 0))        # os curtos primeiro
     if lim: pend = pend[:lim]
     tot_h = sum(int(x.get("ds") or 0) for x in pend) / 3600

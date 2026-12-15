@@ -69,7 +69,7 @@ def unidades(D):
     for n in D["__NEWS"]:
         out.append(("n", n["url"], (n.get("titulo") or "") + " " + (n.get("titulo") or "") + " " + (n.get("txt") or "")))
     for c in D["__CLIPPING"]:
-        out.append(("c", c["url"], (c.get("titulo") or "") + " " + (c.get("titulo") or "") + " " + (c.get("resumo") or "") + " " + (c.get("texto") or "")))
+        out.append(("c", c["url"], (c.get("titulo") or "") + " " + (c.get("titulo") or "") + " " + (c.get("resumo") or "") + " " + (c.get("texto") or "") + " " + (c.get("fala") or "")))
     return out
 
 
