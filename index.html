@@ -2282,11 +2282,19 @@ window.filtrarMes=(k)=>{clipMes=(clipMes===k?"":k);renderClipping();};
 function boletimPDF(){
  const its=window.__clipVis||[]; if(!its.length){alert('Nenhuma notícia no filtro atual.');return;}
  const hoje=new Date().toLocaleDateString('pt-BR');
+ const sem=window.__clipSem||new Set(), nSem=its.filter(c=>sem.has(c.url)).length;
+ const v=i=>{const e=el(i);return e&&!e.disabled?e.value.trim():'';}, t=i=>{const e=el(i);return e&&e.value&&!e.disabled?e.options[e.selectedIndex].text.replace(/\s*\(\d+\)$/,''):'';};
+ const fil=[]; if(v('clipq'))fil.push(`Busca: “${v('clipq')}”`);
+ if(v('clipini')||v('clipfim'))fil.push(`Período: ${v('clipini')?fmtBR(v('clipini')):'início'} a ${v('clipfim')?fmtBR(v('clipfim')):'hoje'}`);
+ const dma=[v('clipdia'),v('clipmes'),v('clipano')]; if(dma.some(Boolean))fil.push('Data: '+[dma[0]?'dia '+(+dma[0]):'',t('clipmes'),dma[2]].filter(Boolean).join(' de '));
+ if(clipMes)fil.push('Mês (linha do tempo): '+clipMes.slice(5)+'/'+clipMes.slice(0,4));
+ [['clipFmt','Formato'],['clipTom','Tom'],['clipfonte','Fonte'],['cliparea','Área'],['clipunid','Unidade'],['clipmembro','Membro']].forEach(([i,r])=>{if(v(i))fil.push(r+': '+t(i));});
+ const filtros=fil.length?fil.map(esc).join(' · '):'Sem filtros — todo o clipping';
  const porFonte={}; its.forEach(c=>{const f=c.veiculo||'G1';(porFonte[f]=porFonte[f]||[]).push(c);});
  const corpo=Object.keys(porFonte).sort().map(f=>
   `<h2>${esc(f)} <span class="qt">${porFonte[f].length}</span></h2>`+
   porFonte[f].map(c=>`<article>
-     <h3>${esc(c.titulo)}</h3>
+     <h3>${esc(c.titulo)}${sem.has(c.url)?' <span class="sig">≈ pelo significado</span>':''}</h3>
      <div class="meta">${fmtBR(c.data)}${c.area?' · '+esc(c.area):''}</div>
      <p>${esc(extractSummary(c.texto||'',c.resumo||'').resumo)}</p>
      <div class="lnk">${esc(c.url)}</div>
@@ -2307,10 +2315,15 @@ function boletimPDF(){
   .meta{font-size:11px;color:#5a6e82;margin-bottom:4px}
   p{margin:0 0 4px;text-align:justify}
   .lnk{font-size:10px;color:#7a8b9c;word-break:break-all}
+  .sig{font-size:10px;font-weight:600;color:#8a5a00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:6px;padding:1px 6px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cap .f{font-size:12px;margin-top:6px;opacity:.96}
+  .nota{font-size:11px;color:#5a6e82;background:#fff8e8;border:1px solid #f0d9a8;border-radius:10px;padding:8px 12px;margin:0 0 14px}
  </style></head><body>
  <div class="cap"><div class="k">Assessoria de Comunicação · Ministério Público do Amapá</div>
   <h1>Clipping da imprensa</h1>
-  <div class="s">${its.length} matéria(s) · gerado em ${hoje}</div></div>
+  <div class="s">${its.length} matéria(s) · gerado em ${hoje}</div>
+  <div class="f">${filtros}</div></div>
+ ${nSem?`<div class="nota">${nSem===its.length?'Todas as matérias aqui listadas foram incluídas “≈ pelo significado”: não contêm':nSem+' matéria(s) marcada(s) “≈ pelo significado” não contêm'} os termos buscados; foram incluídas por tratarem de assunto semelhante.</div>`:''}
  ${corpo}</body></html>`);
  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
 }
