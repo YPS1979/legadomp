@@ -2304,7 +2304,7 @@ async function htmlParaPDF(html){
    if(b.k==='h2'){y+=3;}
    pdf.setTextColor(...cor);
    for(const l of L){if(y+alt>BASE){pdf.addPage();y=M;}
-    if(b.k==='lnk'&&/^https?:/.test(b.t)&&L.length===1)pdf.textWithLink(l,M,y,{url:b.t});else pdf.text(l,M,y);y+=alt;}
+    const u=b.k==='lnk'?(b.t.match(/https?:\/\/\S+/)||[])[0]:'';if(u)pdf.textWithLink(l,M,y,{url:u});else pdf.text(l,M,y);y+=alt;}
    if(b.k==='h2'){pdf.setDrawColor(240,192,0);pdf.setLineWidth(.5);pdf.line(M,y-alt+1.6,M+LW,y-alt+1.6);y+=2;}
    else if(b.k==='p'||b.k==='lnk')y+=1;
   }
@@ -2398,8 +2398,8 @@ function boletimPDF(){
   porFonte[f].map(c=>`<article>
      <h3>${esc(c.titulo)}${sem.has(c.url)?' <span class="sig">≈ pelo significado</span>':''}</h3>
      <div class="meta">${fmtBR(c.data)}${c.area?' · '+esc(c.area):''}</div>
-     <p>${esc(extractSummary(c.texto||'',c.resumo||'').resumo)}</p>
-     <div class="lnk">${esc(c.url)}</div>
+     <p><span class="rot">Resumo:</span> ${esc(extractSummary(c.texto||'',c.resumo||'').resumo)}</p>
+     <div class="lnk"><span class="rot">Matéria completa:</span> <a href="${esc(c.url)}">${esc(c.url)}</a></div>
     </article>`).join('')).join('');
  const w=window.open('','_blank');
  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Clipping MP-AP — ${hoje}</title>
@@ -2417,6 +2417,8 @@ function boletimPDF(){
   .meta{font-size:11px;color:#5a6e82;margin-bottom:4px}
   p{margin:0 0 4px;text-align:justify}
   .lnk{font-size:10px;color:#7a8b9c;word-break:break-all}
+  .lnk a{color:#0070b0;text-decoration:none}
+  .rot{font-weight:700;color:#0a4f7a}.lnk .rot{word-break:normal}
   .sig{font-size:10px;font-weight:600;color:#8a5a00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:6px;padding:1px 6px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cap .f{font-size:12px;margin-top:6px;opacity:.96}
   .cap{display:flex;align-items:center;gap:18px}.cap-tx{flex:1;min-width:0}
