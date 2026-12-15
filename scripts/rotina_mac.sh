@@ -13,7 +13,13 @@ exec >>"$LOG" 2>&1
 echo "=== $(date '+%d/%m/%Y %H:%M') ==="
 cd "$REPO" || { echo "pasta do repositório não encontrada"; exit 1; }
 
-git pull -q --rebase origin main || { echo "falha no git pull"; exit 1; }
+# rede lenta: tenta de novo antes de desistir (arquivos de dados grandes)
+ok=0
+for t in 1 2 3; do
+  if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=180 pull -q --rebase origin main; then ok=1; break; fi
+  echo "git pull falhou (tentativa $t)"; sleep 60
+done
+[ "$ok" = 1 ] || { echo "falha no git pull"; exit 1; }
 
 TMP="$PASTA/coleta.json"
 /usr/bin/python3 scripts/coletar_noticias_mac.py --dias 7 --saida "$TMP" || { echo "falha na coleta"; exit 1; }
@@ -34,9 +40,10 @@ json.dump(novo, open(dest, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"entrada/noticias_novas.json: {len(todas)} notícias")
 PY
 
-# transcrição dos vídeos novos sem legenda (só depois de rodar uma vez o transcrever_mac.sh)
+# transcrição dos vídeos novos sem legenda e dos vídeos do YouTube no clipping (só depois de rodar uma vez
+# o transcrever_mac.sh); usa o login do YouTube do Chrome, que o YouTube exige ("confirme que não é um robô")
 if [ -x "$PASTA/whisper-env/bin/python" ]; then
-  PATH="$PASTA/whisper-env/bin:$PATH" "$PASTA/whisper-env/bin/python" scripts/transcrever_whisper.py --limite 5 \
+  PATH="$PASTA/whisper-env/bin:$PATH" "$PASTA/whisper-env/bin/python" scripts/transcrever_whisper.py --limite 5 --navegador chrome \
     || echo "falha na transcrição (segue sem ela)"
 fi
 
