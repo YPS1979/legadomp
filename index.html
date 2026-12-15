@@ -1888,6 +1888,8 @@ function vetPos(tipo,chave){return VET?VET.pos.get(tipo+':'+vetHash(chave)):unde
 function vetSim(qv,p){if(p==null)return -1;const {k,dv,ds}=VET,o=p*k;let s=0;for(let j=0;j<k;j++)s+=qv[j]*dv[o+j];return s*ds[p];}
 // fica só o que é parecido o bastante: acima do mínimo e perto do melhor resultado
 const VET_MIN=0.5,VET_REL=0.75,VET_MAX=40;
+// busca por significado só completa resultados escassos: se a expressão exata aparece em 3+ itens (nome próprio, como "Operação Gabarito") ou já há 10+ itens com as palavras, não acrescenta assuntos parecidos
+const vetQuantos=(nLit,nFrase)=>(nFrase>=3||nLit>=10)?0:VET_MAX;
 function vetCorte(lista){if(!lista.length)return lista;lista.sort((a,b)=>b.s-a.s);const lim=Math.max(VET_MIN,lista[0].s*VET_REL);return lista.filter(x=>x.s>=lim);}
 function semSearch(){
  const qRaw=el('sq').value.trim();
@@ -1953,7 +1955,7 @@ function semSearch(){
     const s=vetSim(qv,vetPos(doc.k,doc.k==='v'?doc.d.id+'#'+doc.j:doc.d.url));
     if(s>0&&(!cand[gk]||s>cand[gk].s))cand[gk]={sc:0,doc,ph:0,frase:'',sem:1,s};
    });
-   semRows=vetCorte(Object.values(cand)).slice(0,VET_MAX);}}
+   semRows=vetCorte(Object.values(cand)).slice(0,vetQuantos(rows.length,words.length>1?rows.filter(r=>r.ph).length:0));}}
  else vetCarregar().then(()=>{if(el('sq').value.trim()===qRaw)semSearch();}).catch(()=>{});
  rows.push(...semRows);
  RES_FRASE=words.length>1?qf:'';
@@ -2475,8 +2477,9 @@ function renderClipping(){
    return true;}):its);
  // busca por significado: matérias sem as palavras, mas do mesmo assunto, no fim da lista
  const semC=new Set();
- if(B&&q){if(VET){const qv=vetConsulta(q);
-   if(qv){const sel=vetCorte(semPool.map(c=>({c,s:vetSim(qv,vetPos('c',c.url))})).filter(x=>x.s>0)).slice(0,VET_MAX);
+ const nSem=B?vetQuantos(its.length,(B.vs[0].words.length>1||B.vs.length>1)?its.filter(c=>c._ph).length:0):0;
+ if(B&&q&&nSem){if(VET){const qv=vetConsulta(q);
+   if(qv){const sel=vetCorte(semPool.map(c=>({c,s:vetSim(qv,vetPos('c',c.url))})).filter(x=>x.s>0)).slice(0,nSem);
     sel.forEach(x=>{semC.add(x.c.url);its.push(x.c);});}}
   else vetCarregar().then(()=>{if(el('clipq').value.trim()===q)renderClipping();}).catch(()=>{});}
  window.__clipSem=semC;
