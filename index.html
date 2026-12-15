@@ -2554,7 +2554,7 @@ function renderClipping(){
    ['clipq','clipfonte','clipano','cliparea','clipmembro','clipini','clipfim','clipunid','clipmes','clipdia'].forEach(i=>el(i).value='');
    clipMes=''; clipFormato=''; clipTom=''; marcaFmt(); renderClipping();
   });
-  el('clipq').addEventListener('input',renderClipping);
+  el('clipq').addEventListener('input',()=>{if(!el('clipq').value.trim())renderClipping();});   // a busca só roda ao clicar em Pesquisar (ou Enter); apagar a palavra volta à lista inicial
   el('clipBuscar').addEventListener('click',renderClipping);
   el('clipq').addEventListener('keydown',e=>{if(e.key==='Enter')renderClipping();});
   el('clipFmt').addEventListener('change',()=>{clipFormato=el('clipFmt').value;marcaFmt();renderClipping();});
