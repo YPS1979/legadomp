@@ -37,20 +37,31 @@ TAG_RE = re.compile(r"<[^>]+>")
 # ---------------------------------------------------------------- dados/*.js
 PADRAO = re.compile(r"^window\.(__[A-Z]+)=\(window\.__[A-Z]+\|\|\[\]\)\.concat\((.*)\);\s*$", re.S)
 
+# Textos completos ficam em arquivos à parte (dados/<prefixo>_txt_N.js), carregados pelo painel
+# depois que a tela abre: assim a abertura baixa só o "leve" (títulos, datas, resumos).
+PESADOS = {"__RAW": ("id", ("txt", "segs")),
+           "__NEWS": ("url", ("txt",)),
+           "__CLIPPING": ("url", ("texto", "fala", "segs"))}
+TEXTOS_JS = "textos.js"                    # lista dos arquivos de textos, lida pelo painel
+
 def carregar():
-    dados = {}
+    dados, pes = {}, {}
     for f in sorted(os.listdir(DADOS)):
-        if not f.endswith(".js") or f in ("meta.js", "linha.js", "vetores.js"): continue
+        if not f.endswith(".js") or f in ("meta.js", "linha.js", "vetores.js", TEXTOS_JS): continue
         txt = open(os.path.join(DADOS, f), encoding="utf-8").read()
         m = PADRAO.match(txt)
         if not m: raise SystemExit(f"formato inesperado em {f}")
-        dados.setdefault(m.group(1), []).extend(json.loads(m.group(2)))
+        destino = pes if m.group(1).endswith("T") and m.group(1)[:-1] in PESADOS else dados
+        destino.setdefault(m.group(1), []).extend(json.loads(m.group(2)))
+    for var, recs in pes.items():                     # junta os textos de volta a cada item
+        base = var[:-1]; chave = PESADOS[base][0]
+        por = {x.get(chave): x for x in dados.get(base, [])}
+        for r in recs:
+            x = por.get(r.pop("k"))
+            if x is not None: x.update(r)
     return dados
 
-def gravar(var, prefixo, itens):
-    """Regrava dados/<prefixo>_N.js em blocos; devolve a lista de nomes de arquivo."""
-    for f in os.listdir(DADOS):
-        if re.match(rf"^{prefixo}_\d+\.js$", f): os.remove(os.path.join(DADOS, f))
+def _gravar_blocos(var, prefixo, itens):
     nomes, bloco, tam = [], [], 0
     def fecha():
         n = f"{prefixo}_{len(nomes)+1}.js"
@@ -64,6 +75,30 @@ def gravar(var, prefixo, itens):
         bloco.append(it); tam += s + 1
     if bloco or not nomes: fecha()
     return nomes
+
+def _gravar_lista_textos(prefixo, nomes):
+    p = os.path.join(DADOS, TEXTOS_JS); L = {}
+    if os.path.exists(p):
+        m = re.match(r"^window\.__TXTFILES=(.*);\s*$", open(p, encoding="utf-8").read(), re.S)
+        if m: L = json.loads(m.group(1))
+    L[prefixo] = nomes
+    open(p, "w", encoding="utf-8").write("window.__TXTFILES=" + json.dumps(L, sort_keys=True) + ";")
+
+def gravar(var, prefixo, itens):
+    """Regrava dados/<prefixo>_N.js em blocos (só o leve, quando o acervo tem textos completos,
+    que vão para dados/<prefixo>_txt_N.js); devolve a lista dos arquivos leves."""
+    for f in os.listdir(DADOS):
+        if re.match(rf"^{prefixo}_(txt_)?\d+\.js$", f): os.remove(os.path.join(DADOS, f))
+    if var not in PESADOS:
+        return _gravar_blocos(var, prefixo, itens)
+    chave, campos = PESADOS[var]
+    leves, textos = [], []
+    for it in itens:
+        leves.append({k: v for k, v in it.items() if k not in campos or not v})   # vazio fica no leve
+        t = {k: it[k] for k in campos if it.get(k)}
+        if t: textos.append({"k": it[chave], **t})
+    _gravar_lista_textos(prefixo, _gravar_blocos(var + "T", prefixo + "_txt", textos))
+    return _gravar_blocos(var, prefixo, leves)
 
 def atualizar_index(prefixo, nomes):
     """Ajusta as tags <script src="dados/prefixo_N.js"> do index.html à nova quantidade de blocos."""
