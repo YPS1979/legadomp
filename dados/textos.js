@@ -1,1 +1,1 @@
-window.__TXTFILES={"clipping": ["clipping_txt_1.js", "clipping_txt_2.js"], "news": ["news_txt_1.js", "news_txt_2.js", "news_txt_3.js"], "raw": ["raw_txt_1.js", "raw_txt_2.js"]};
+window.__TXTFILES={"clipping": ["clipping_txt_1.js", "clipping_txt_2.js", "clipping_txt_3.js"], "news": ["news_txt_1.js", "news_txt_2.js", "news_txt_3.js"], "raw": ["raw_txt_1.js", "raw_txt_2.js"]};
